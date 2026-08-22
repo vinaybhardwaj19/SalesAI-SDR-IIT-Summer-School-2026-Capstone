@@ -1,0 +1,7 @@
+"""
+Database package for SalesAI SDR
+"""
+
+from .db import DatabaseManager, get_db
+
+__all__ = ["DatabaseManager", "get_db"]

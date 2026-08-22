@@ -1,0 +1,55 @@
+# ============================================================
+# SalesAI SDR — .gitignore
+# ============================================================
+
+# Environment / API Keys — NEVER COMMIT THESE
+.env
+
+# SQLite databases (large, local-only)
+*.db
+*.db-shm
+*.db-wal
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+# Virtual environments
+venv/
+.venv/
+env/
+.env/
+
+# Backups
+*_backup*.db
+salesai_backup*.db
+test_salesai.db
+*_before_*.db
+*_after_*.db
+
+# IDE files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
+
+# Logs
+*.log
+logs/
+
+# Pytest cache
+.pytest_cache/
+.coverage
+htmlcov/
