@@ -66,6 +66,9 @@ Write a high-converting personalized sales outreach package for:
 - Lead Score: {qualification.get('lead_score', 94)}/100 ({qualification.get('classification', 'HOT')})
 - Sender: Vinay Bhardwaj (Account Executive, SalesFlow AI)
 """
+        revision_feedback = (input_context.get("revision_feedback") or "").strip()
+        if revision_feedback:
+            prompt += f"\n- Evaluator Revision Feedback to Incorporate: {revision_feedback}\n"
         schema_sample = """
 {
   "primary_email": {
@@ -100,7 +103,16 @@ Write a high-converting personalized sales outreach package for:
         subject_a = re.sub(r"s's\b", "s'", subject_a, flags=re.IGNORECASE)
         subject_b = re.sub(r"s's\b", "s'", subject_b, flags=re.IGNORECASE)
         verified_context = (prospect_info.get("pain_points") or company_intel.get("pain_points") or prospect_info.get("growth_signals") or [input_context.get("notes") or "your current sales operations"])[0]
-        body_text = f"Hi {first_name},\n\nYou noted: {verified_context}. We help sales teams reduce manual qualification work with human review before outreach.\n\nWould a short conversation be useful?\n\nBest,\nVinay Bhardwaj"
+        llm_body = (primary.get("body_text") or primary.get("body") or "").strip()
+        if revision_feedback and llm_body and mode == "LIVE_AGENT_EXECUTION":
+            body_text = llm_body
+        else:
+            body_text = f"Hi {first_name},\n\nYou noted: {verified_context}. We help sales teams reduce manual qualification work with human review before outreach."
+            if revision_feedback:
+                body_text += f"\n\nTailored focus ({revision_feedback[:120]}): Happy to share a brief walkthrough for {company}."
+            else:
+                body_text += "\n\nWould a short conversation be useful?"
+            body_text += "\n\nBest,\nVinay Bhardwaj"
         reply_rate = primary.get("estimated_reply_rate") or ""
 
         grounded_points = []
@@ -120,6 +132,7 @@ Write a high-converting personalized sales outreach package for:
         primary["approval_status"] = "PENDING_APPROVAL"
         primary["variant"] = "A"
         primary["requires_review"] = True
+        primary["revision_applied"] = bool(revision_feedback)
 
         # Generate branded HTML version via EmailTool
         if runner:

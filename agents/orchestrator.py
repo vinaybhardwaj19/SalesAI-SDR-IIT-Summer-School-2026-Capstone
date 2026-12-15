@@ -9,6 +9,7 @@ import contextvars
 import queue
 import threading
 import time
+import uuid
 from concurrent.futures import ThreadPoolExecutor
 from typing import Dict, Any, List, Optional, Callable, Generator
 from datetime import datetime
@@ -85,7 +86,7 @@ Your responsibility is to manage the end-to-end cognitive sales pipeline:
         MeetingCoordinatorAgent -> CRMManagerAgent.
         """
         start_time = time.time()
-        session_id = session_id or f"SESS-{int(start_time)}"
+        session_id = session_id or f"SESS-{uuid.uuid4().hex[:12].upper()}"
         telemetry_token = begin_telemetry_capture()
         runner = Runner(on_event=on_event)
 
@@ -265,7 +266,7 @@ Your responsibility is to manage the end-to-end cognitive sales pipeline:
             telemetry = consume_telemetry_capture(telemetry_token)
 
             report = {
-                "report_id": f"REP-{int(start_time)}",
+                "report_id": f"REP-{uuid.uuid4().hex[:12].upper()}",
                 "session_id": session_id,
                 "generated_at": datetime.now().isoformat(),
                 "target_company": company,

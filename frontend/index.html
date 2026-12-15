@@ -493,6 +493,25 @@
   <!-- RIGHT COLUMN: MULTI-AGENT DOSSIER & RESULTS -->
   <div>
 
+    <!-- INLINE ERROR BANNER (Iframe-Safe Replacement for alert()) -->
+    <div id="error-banner" style="display:none;margin-bottom:1rem;padding:12px 16px;border-radius:10px;border:1px solid rgba(244,63,94,0.45);background:rgba(244,63,94,0.12);color:#fecdd3;justify-content:space-between;align-items:center;gap:12px;">
+      <span id="error-banner-text" style="font-size:0.82rem;"></span>
+      <button type="button" onclick="hideErrorBanner()" style="background:none;border:1px solid rgba(254,205,211,0.4);color:#fecdd3;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:0.75rem;">Dismiss</button>
+    </div>
+
+    <!-- IN-MEMORY API KEY MODAL (Iframe-Safe Replacement for window.prompt()) -->
+    <div id="api-key-modal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.72);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+      <div style="background:var(--card-bg, #0f172a);border:1px solid var(--border);border-radius:12px;max-width:400px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.45);">
+        <div style="font-weight:700;font-size:0.95rem;margin-bottom:6px;">API Authorization Required</div>
+        <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:12px;">Enter your <code>SALESAI_API_KEY</code>. Stored strictly in memory for this session.</div>
+        <input id="api-key-input" type="password" class="form-input" style="width:100%;margin-bottom:12px;" placeholder="Enter API key..." autocomplete="off">
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn-preset" style="width:auto;" onclick="resolveApiKeyModal(false)">Cancel</button>
+          <button type="button" class="btn btn-primary" style="width:auto;padding:6px 14px;" onclick="resolveApiKeyModal(true)">Unlock</button>
+        </div>
+      </div>
+    </div>
+
     <!-- HUMAN IN THE LOOP (HITL) APPROVAL BANNER -->
     <div id="hitl-banner" class="hitl-banner" style="display:none;">
       <div class="hitl-info">
@@ -635,6 +654,45 @@ function safe(value) {
   return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
+function showErrorBanner(msg) {
+  const banner = document.getElementById('error-banner');
+  const txt = document.getElementById('error-banner-text');
+  if (banner && txt) {
+    txt.textContent = String(msg || 'An unexpected error occurred.');
+    banner.style.display = 'flex';
+  }
+}
+
+function hideErrorBanner() {
+  const banner = document.getElementById('error-banner');
+  if (banner) banner.style.display = 'none';
+}
+
+let _apiKeyWaiters = [];
+function promptApiKeyModal() {
+  return new Promise(resolve => {
+    _apiKeyWaiters.push(resolve);
+    const modal = document.getElementById('api-key-modal');
+    const inp = document.getElementById('api-key-input');
+    if (modal) {
+      modal.style.display = 'flex';
+      if (inp) { inp.value = ''; inp.focus(); }
+    } else {
+      resolve(false);
+    }
+  });
+}
+
+function resolveApiKeyModal(submitted) {
+  const modal = document.getElementById('api-key-modal');
+  const inp = document.getElementById('api-key-input');
+  const val = submitted && inp ? inp.value.trim() : '';
+  if (val) window.__SALESAI_API_KEY = val;
+  if (modal) modal.style.display = 'none';
+  const waiters = _apiKeyWaiters.splice(0);
+  waiters.forEach(fn => fn(Boolean(val)));
+}
+
 (function installApiAuthFetch() {
   const nativeFetch = window.fetch.bind(window);
   window.fetch = async function wrappedFetch(input, init = {}) {
@@ -646,9 +704,8 @@ function safe(value) {
     opts.headers = headers;
     let res = await nativeFetch(input, opts);
     if (res.status === 401) {
-      const entered = window.prompt('Enter SALESAI_API_KEY to authorize API access:');
-      if (entered && entered.trim()) {
-        window.__SALESAI_API_KEY = entered.trim();
+      const ok = await promptApiKeyModal();
+      if (ok && window.__SALESAI_API_KEY) {
         const retryHeaders = new Headers(opts.headers || {});
         retryHeaders.set('X-API-Key', window.__SALESAI_API_KEY);
         opts.headers = retryHeaders;
@@ -813,7 +870,7 @@ async function executeSwarm() {
 
     if (!res.ok) {
       const errData = await res.json().catch(() => ({}));
-      alert('Pipeline execution error: ' + (errData.detail || `HTTP ${res.status}`));
+      showErrorBanner('Pipeline execution error: ' + (errData.detail || `HTTP ${res.status}`));
       return;
     }
 
@@ -843,7 +900,7 @@ async function executeSwarm() {
           } else if (evName === 'complete') {
             completedReport = parsed;
           } else if (evName === 'error') {
-            alert('Pipeline stream error: ' + (parsed.message || 'Unknown error'));
+            showErrorBanner('Pipeline stream error: ' + (parsed.message || 'Unknown error'));
           }
         }
       }
@@ -873,11 +930,11 @@ async function executeSwarm() {
         loadCRMTable();
         loadKPIs();
       } else {
-        alert('Pipeline execution error: ' + (result.detail || 'Unknown error'));
+        showErrorBanner('Pipeline execution error: ' + (result.detail || 'Unknown error'));
       }
     }
   } catch(err) {
-    alert('Pipeline execution unavailable. Start the backend and retry.');
+    showErrorBanner('Pipeline execution unavailable. Start the backend and retry.');
   } finally {
     btn.disabled = false;
     btn.innerHTML = '<span>Run AI Analysis</span>';
@@ -1026,12 +1083,12 @@ async function simulateClientSwarm(payload) {
 async function resolveApproval(decision) {
   if(approvalDecisionInFlight) return;
   const requestId = activeSessionData && activeSessionData.crm_record && activeSessionData.crm_record.approval_request_id;
-  if(!requestId) { alert('No active approval ticket.'); return; }
+  if(!requestId) { showErrorBanner('No active approval ticket.'); return; }
   approvalDecisionInFlight = true;
   document.querySelectorAll('#hitl-banner .hitl-actions button').forEach(button => button.disabled = true);
   const res = await fetch(`/api/approvals/${requestId}/decision`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({decision})});
   const result = await res.json();
-  if(!res.ok) { approvalDecisionInFlight = false; alert(result.detail || 'Approval action failed.'); return; }
+  if(!res.ok) { approvalDecisionInFlight = false; showErrorBanner(result.detail || 'Approval action failed.'); return; }
   const banner = document.getElementById('hitl-banner');
   const crm = activeSessionData.crm_record || {};
   crm.pipeline_stage = decision === 'APPROVE' ? 'OUTREACH_DISPATCHED' : 'REVISION_REQUIRED';

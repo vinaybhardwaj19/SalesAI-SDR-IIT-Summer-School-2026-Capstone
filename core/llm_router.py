@@ -42,9 +42,12 @@ def _select_gemini_models(tier: str) -> list[str]:
 def _select_groq_models(tier: str) -> list[str]:
     std = (os.getenv("GROQ_MODEL") or GROQ_STANDARD_MODEL).strip() or GROQ_STANDARD_MODEL
     fast = (os.getenv("GROQ_FAST_MODEL") or GROQ_FAST_MODEL).strip() or GROQ_FAST_MODEL
-    # Never use decommissioned llama-3.1-70b-versatile
+    # Safety migration guard: rewrite decommissioned llama-3.1-70b-versatile to supported models;
+    # llama-3.1-70b-versatile is never passed to the Groq API.
     if std == "llama-3.1-70b-versatile":
         std = GROQ_STANDARD_MODEL
+    if fast == "llama-3.1-70b-versatile":
+        fast = GROQ_FAST_MODEL
     ordered = [fast, std] if (tier or "standard").lower() == "fast" else [std, fast]
     return list(dict.fromkeys(ordered))
 

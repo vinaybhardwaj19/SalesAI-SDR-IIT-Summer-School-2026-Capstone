@@ -4,11 +4,33 @@ SQLite Persistent Relational Database Layer for SalesAI SDR
 
 import os
 import json
+import re
 import sqlite3
 import threading
 import uuid
 from datetime import datetime
 from typing import List, Dict, Any, Optional
+
+
+def _parse_deal_value_usd(deal_str: Any) -> int:
+    """Parse deal strings/ranges like '$15k-$35k', '$120k', '$1.2M' into integer USD."""
+    text = str(deal_str or "").strip().lower()
+    if not text:
+        return 0
+    multipliers = {"k": 1_000, "m": 1_000_000, "b": 1_000_000_000, "": 1}
+    matches = re.findall(r"(?:\$\s*)?(\d+(?:,\d{3})*(?:\.\d+)?)\s*([kmb])?\b", text)
+    values: List[float] = []
+    for num_str, suffix in matches:
+        try:
+            num = float(num_str.replace(",", ""))
+        except ValueError:
+            continue
+        values.append(num * multipliers.get(suffix or "", 1))
+    if not values:
+        return 0
+    if len(values) >= 2:
+        return int(round((values[0] + values[1]) / 2.0))
+    return int(round(values[0]))
 
 DEFAULT_DB_PATH = os.environ.get("SALESAI_DB_PATH") or os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "salesai.db"
@@ -409,13 +431,18 @@ class DatabaseManager:
             cursor.execute("SELECT COUNT(*) as cnt FROM outreach_emails WHERE approval_status = 'SENT'")
             emails_sent = cursor.fetchone()["cnt"]
 
+            cursor.execute("SELECT deal_size_estimate FROM crm_leads")
+            total_pipeline_usd = sum(
+                _parse_deal_value_usd(r["deal_size_estimate"]) for r in cursor.fetchall()
+            )
+
             return {
                 "total_leads": total,
                 "hot_leads_count": temp_counts.get("HOT", 0),
                 "warm_leads_count": temp_counts.get("WARM", 0),
                 "cold_leads_count": temp_counts.get("COLD", 0),
                 "average_lead_score": avg_score,
-                "total_pipeline_value_estimate": f"${total * 25000:,}",
+                "total_pipeline_value_estimate": f"${total_pipeline_usd:,}",
                 "meetings_scheduled_count": meetings_cnt,
                 "emails_sent_count": emails_sent,
                 "pending_approvals_count": pending_appr

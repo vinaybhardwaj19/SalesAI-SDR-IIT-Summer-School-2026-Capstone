@@ -124,3 +124,54 @@ def test_orchestrator_parallel_telemetry_and_sse_stream(monkeypatch):
     report = events[-1]["data"]
     assert "llm_telemetry" in report
     assert report["llm_telemetry"]["total_calls"] >= 1
+    assert report["session_id"].startswith("SESS-")
+    assert report["report_id"].startswith("REP-")
+
+
+def test_parse_deal_value_usd_and_pipeline_metrics_sum(tmp_path):
+    from database.db import DatabaseManager, _parse_deal_value_usd
+
+    assert _parse_deal_value_usd("$15k-$35k") == 25000
+    assert _parse_deal_value_usd("$120k") == 120000
+    assert _parse_deal_value_usd("$1.2M") == 1200000
+    assert _parse_deal_value_usd("") == 0
+
+    db_file = tmp_path / "metrics_test.db"
+    mgr = DatabaseManager(db_path=str(db_file))
+    mgr.upsert_crm_lead({
+        "lead_id": "L-1",
+        "company_name": "Alpha",
+        "contact_name": "A",
+        "lead_score": 90,
+        "lead_temperature": "HOT",
+        "pipeline_stage": "QUALIFIED",
+        "deal_size_estimate": "$15k-$35k",
+    })
+    mgr.upsert_crm_lead({
+        "lead_id": "L-2",
+        "company_name": "Beta",
+        "contact_name": "B",
+        "lead_score": 70,
+        "lead_temperature": "WARM",
+        "pipeline_stage": "QUALIFIED",
+        "deal_size_estimate": "$120k",
+    })
+    metrics = mgr.get_pipeline_metrics()
+    assert metrics["total_leads"] == 2
+    assert metrics["total_pipeline_value_estimate"] == "$145,000"
+
+
+def test_email_writer_incorporates_revision_feedback(monkeypatch):
+    monkeypatch.setenv("MODEL_PROVIDER", "local")
+    from agents.email_writer import EmailWriterAgent
+
+    writer = EmailWriterAgent()
+    out = writer.run({
+        "company_name": "Orbit Health",
+        "contact_name": "Meera Nair",
+        "qualification": {"lead_score": 88, "classification": "HOT"},
+        "revision_feedback": "Emphasize HIPAA compliance ROI",
+    })
+    primary = out["outreach_package"]["primary_email"]
+    assert primary["revision_applied"] is True
+    assert "Emphasize HIPAA compliance ROI" in primary["body_text"]
