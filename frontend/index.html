@@ -1,341 +1,383 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SalesAI SDR — Enterprise Multi-Agent System | IIT Capstone '26</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>SalesFlow AI — Enterprise SDR Workspace | Vinay Bhardwaj &amp; Siddhant Bajpai</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #060913;
-    --surface: #0b1120;
-    --surface-elevated: #111a30;
-    --card: #15223e;
-    --border: rgba(255, 255, 255, 0.08);
-    --border-active: rgba(99, 102, 241, 0.45);
-    --primary: #6366f1;
-    --primary-glow: rgba(99, 102, 241, 0.25);
-    --secondary: #ec4899;
-    --cyan: #06b6d4;
-    --emerald: #10b981;
-    --amber: #f59e0b;
-    --rose: #f43f5e;
-    --text: #f8fafc;
-    --text-muted: #94a3b8;
-    --text-dim: #64748b;
-    --radius: 14px;
+    --bg: #f8f9fa;
+    --surface: #ffffff;
+    --surface-tonal: #f1f3f4;
+    --surface-tint: #e8f0fe;
+    --border: #dadce0;
+    --border-subtle: #e8eaed;
+    --text: #202124;
+    --text-secondary: #5f6368;
+    --text-tertiary: #80868b;
+    --g-blue: #1a73e8;
+    --g-blue-hover: #1765cc;
+    --g-blue-soft: #e8f0fe;
+    --g-green: #137333;
+    --g-green-bg: #e6f4ea;
+    --g-amber: #b06000;
+    --g-amber-bg: #fef7e0;
+    --g-red: #c5221f;
+    --g-red-bg: #fce8e6;
+    --radius-lg: 16px;
+    --radius-md: 12px;
     --radius-sm: 8px;
-    --trans: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    --shadow-sm: 0 1px 2px rgba(60, 64, 67, 0.08), 0 1px 3px 1px rgba(60, 64, 67, 0.04);
+    --shadow-md: 0 2px 6px rgba(60, 64, 67, 0.12), 0 1px 2px rgba(60, 64, 67, 0.08);
+    --trans: 0.18s cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  [data-theme="dark"] {
+    --bg: #121316;
+    --surface: #1b1d22;
+    --surface-tonal: #24272e;
+    --surface-tint: rgba(138, 180, 248, 0.14);
+    --border: #32363f;
+    --border-subtle: #272a32;
+    --text: #e8eaed;
+    --text-secondary: #9aa0a6;
+    --text-tertiary: #80868b;
+    --g-blue: #8ab4f8;
+    --g-blue-hover: #aecbfa;
+    --g-blue-soft: rgba(138, 180, 248, 0.16);
+    --g-green: #81c995;
+    --g-green-bg: rgba(129, 201, 149, 0.14);
+    --g-amber: #fdd663;
+    --g-amber-bg: rgba(253, 214, 99, 0.14);
+    --g-red: #f28b82;
+    --g-red-bg: rgba(242, 139, 130, 0.14);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background: var(--bg);
     color: var(--text);
-    line-height: 1.6;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
   }
-  ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { background: var(--bg); }
-  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 99px; }
 
-  /* NAVIGATION */
+  code, .mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* TOP APP BAR (Google Workspace Shell) */
   nav {
     position: sticky; top: 0; z-index: 100;
-    background: rgba(6, 9, 19, 0.85); backdrop-filter: blur(20px);
+    background: var(--surface);
     border-bottom: 1px solid var(--border);
-    padding: 0.85rem 2rem;
+    padding: 0 24px;
+    height: 64px;
+    display: flex; align-items: center;
   }
   .nav-inner {
-    max-width: 1440px; margin: 0 auto;
-    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; max-width: 1440px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
   }
   .brand { display: flex; align-items: center; gap: 12px; }
   .brand-badge {
-    width: 38px; height: 38px; border-radius: 10px;
-    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    width: 34px; height: 34px; border-radius: 10px;
+    background: var(--g-blue); color: #ffffff;
     display: flex; align-items: center; justify-content: center;
-    font-weight: 800; font-size: 1.1rem; color: white;
-    box-shadow: 0 4px 15px rgba(99,102,241,0.35);
+    font-weight: 800; font-size: 0.95rem; letter-spacing: -0.02em;
   }
-  .brand-text h1 { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.02em; }
-  .brand-text p { font-size: 0.72rem; color: var(--text-muted); }
-  .nav-right { display: flex; align-items: center; gap: 12px; }
+  [data-theme="dark"] .brand-badge { color: #121316; }
+  .brand-text h1 { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+  .brand-text p { font-size: 0.74rem; color: var(--text-secondary); }
+  .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .nav-pill {
-    padding: 6px 14px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
-    display: flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+    background: var(--g-blue-soft); color: var(--g-blue); border: 1px solid transparent;
+    display: inline-flex; align-items: center; gap: 6px;
   }
-  .pill-iit { background: rgba(99,102,241,0.15); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.3); }
-  .pill-status { background: rgba(16,185,129,0.12); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
-  .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); animation: pulse 2s infinite; }
-  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.4;transform:scale(0.8);} }
+  .theme-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-secondary);
+    border-radius: 999px; padding: 6px 12px; font-size: 0.74rem; font-weight: 600;
+    cursor: pointer; font-family: inherit; transition: var(--trans);
+  }
+  .theme-btn:hover { background: var(--surface-tonal); color: var(--text); }
 
-  /* HERO & PIPELINE VISUALIZER */
+  /* HERO / STITCH WORKFLOW TRACK */
   .hero-section {
-    padding: 2.5rem 2rem 1.5rem; max-width: 1440px; margin: 0 auto;
+    max-width: 1440px; margin: 0 auto;
+    padding: 24px 24px 12px;
+  }
+  .hero-top {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    margin-bottom: 16px;
   }
   .section-label {
-    display: inline-flex; align-items: center; gap: 6px;
-    font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
-    color: #a5b4fc; margin-bottom: 0.75rem;
+    font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--g-blue); margin-bottom: 4px;
   }
   .main-title {
-    font-size: clamp(1.8rem, 3.5vw, 2.6rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2;
-    background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 70%, #f472b6 100%);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.5rem;
+    font-size: clamp(1.35rem, 2.2vw, 1.85rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.2;
   }
-  .main-subtitle { font-size: 0.95rem; color: var(--text-muted); max-width: 850px; margin-bottom: 1.75rem; }
+  .main-subtitle { font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px; }
 
-  /* AGENT SWARM PIPELINE BAR */
   .pipeline-track {
-    display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px;
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 1rem; position: relative; margin-bottom: 2rem;
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px;
   }
   .pipeline-node {
-    background: var(--surface-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm);
-    padding: 12px; text-align: center; position: relative; transition: var(--trans);
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+    padding: 12px 14px; transition: var(--trans); display: flex; flex-direction: column; gap: 3px;
   }
   .pipeline-node.active {
-    border-color: var(--primary); background: rgba(99,102,241,0.12);
-    box-shadow: 0 0 20px rgba(99,102,241,0.25);
+    border-color: var(--g-blue); background: var(--g-blue-soft);
   }
-  .pipeline-node.done { border-color: var(--emerald); background: rgba(16,185,129,0.08); }
-  .node-icon { font-size: 1.3rem; margin-bottom: 4px; }
-  .node-name { font-size: 0.78rem; font-weight: 700; line-height: 1.2; }
-  .node-sub { font-size: 0.68rem; color: var(--text-muted); font-family: 'Fira Code', monospace; margin-top: 2px; }
+  .pipeline-node.done {
+    border-color: var(--g-green); background: var(--g-green-bg);
+  }
+  .node-step {
+    font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--text-tertiary); font-family: 'JetBrains Mono', monospace;
+  }
+  .pipeline-node.active .node-step { color: var(--g-blue); }
+  .pipeline-node.done .node-step { color: var(--g-green); }
+  .node-name { font-size: 0.82rem; font-weight: 700; color: var(--text); }
+  .node-sub { font-size: 0.7rem; color: var(--text-secondary); }
 
-  /* MAIN WORKSPACE GRID */
-  .workspace-grid {
-    display: grid; grid-template-columns: 380px 1fr; gap: 1.5rem;
-    max-width: 1440px; margin: 0 auto; padding: 0 2rem 4rem;
+  /* LOOKER STUDIO KPI STRIP */
+  .kpi-strip {
+    max-width: 1440px; margin: 12px auto 0; padding: 0 24px;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px;
   }
-  @media(max-width: 1080px) { .workspace-grid { grid-template-columns: 1fr; } }
+  .kpi-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+    padding: 14px 16px; box-shadow: var(--shadow-sm);
+  }
+  .kpi-card span {
+    display: block; font-size: 0.7rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--text-secondary);
+  }
+  .kpi-card strong {
+    display: block; font-size: 1.4rem; font-weight: 700; color: var(--text);
+    margin-top: 4px; letter-spacing: -0.02em;
+  }
+
+  /* MAIN STITCH WORKSPACE GRID */
+  .workspace-grid {
+    max-width: 1440px; margin: 16px auto 0; padding: 0 24px 48px;
+    display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 20px; align-items: start;
+  }
 
   /* CARDS */
   .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 1.5rem; transition: var(--trans); position: relative;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 20px; box-shadow: var(--shadow-sm);
   }
   .card-header {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--border-subtle);
   }
-  .card-title { font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .card-title { font-size: 0.95rem; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+  .card-meta { font-size: 0.72rem; color: var(--text-secondary); font-family: 'JetBrains Mono', monospace; }
 
-  /* PRESETS */
-  .preset-row { display: flex; gap: 6px; margin-bottom: 1.25rem; }
+  /* GOOGLE FORMS PRESETS & INPUTS */
+  .preset-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 16px; }
   .btn-preset {
-    flex: 1; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border);
-    background: var(--surface-elevated); color: var(--text-muted); font-size: 0.72rem; font-weight: 600;
-    cursor: pointer; transition: var(--trans); font-family: inherit;
+    padding: 7px 10px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text-secondary); font-size: 0.72rem; font-weight: 600;
+    cursor: pointer; font-family: inherit; transition: var(--trans); text-align: center;
   }
-  .btn-preset:hover { border-color: var(--primary); color: white; background: rgba(99,102,241,0.1); }
+  .btn-preset:hover { background: var(--surface-tonal); color: var(--text); }
+  .btn-preset.active { background: var(--g-blue-soft); color: var(--g-blue); border-color: transparent; }
 
-  /* FORM ELEMENTS */
-  .form-group { margin-bottom: 0.9rem; }
-  .form-label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .form-group { margin-bottom: 12px; }
+  .form-label {
+    display: block; font-size: 0.72rem; font-weight: 600; color: var(--text-secondary);
+    margin-bottom: 5px;
+  }
   .form-input, .form-select {
-    width: 100%; background: #080d1a; border: 1px solid var(--border);
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
     border-radius: var(--radius-sm); padding: 9px 12px; color: var(--text);
-    font-size: 0.85rem; font-family: inherit; outline: none; transition: var(--trans);
+    font-size: 0.84rem; font-family: inherit; outline: none; transition: var(--trans);
   }
   .form-input:focus, .form-select:focus {
-    border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-glow);
+    border-color: var(--g-blue); box-shadow: 0 0 0 2px var(--g-blue-soft);
   }
 
-  /* BUTTONS */
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    padding: 11px 18px; border-radius: var(--radius-sm); border: none; font-weight: 600; font-size: 0.85rem;
-    cursor: pointer; transition: var(--trans); font-family: inherit; width: 100%;
+    padding: 10px 18px; border-radius: 999px; border: 1px solid transparent;
+    font-weight: 600; font-size: 0.84rem; cursor: pointer; font-family: inherit; transition: var(--trans);
   }
-  .btn-primary {
-    background: linear-gradient(135deg, var(--primary), var(--secondary));
-    color: white; box-shadow: 0 4px 15px rgba(99,102,241,0.35);
+  .btn-primary { width: 100%; background: var(--g-blue); color: #ffffff; }
+  [data-theme="dark"] .btn-primary { color: #121316; }
+  .btn-primary:hover { background: var(--g-blue-hover); box-shadow: var(--shadow-sm); }
+  .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-secondary {
+    background: var(--surface); color: var(--text); border-color: var(--border);
+    padding: 6px 12px; font-size: 0.76rem;
   }
-  .btn-primary:hover { opacity: 0.92; transform: translateY(-1px); }
-  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn-secondary:hover { background: var(--surface-tonal); }
 
-  /* TABS IN MAIN PANEL */
-  .tab-nav {
-    display: flex; gap: 6px; background: var(--surface);
-    padding: 5px; border-radius: var(--radius-sm); border: 1px solid var(--border);
-    margin-bottom: 1.25rem; overflow-x: auto;
+  /* GOOGLE CHAT STYLE OBJECTION WIDGET */
+  .chat-widget {
+    border: 1px solid var(--border); border-radius: var(--radius-md);
+    height: 360px; display: flex; flex-direction: column; overflow: hidden;
+    background: var(--bg);
   }
-  .tab-btn {
-    flex: 1; min-width: 110px; padding: 8px 10px; border-radius: 6px; border: none;
-    background: transparent; color: var(--text-muted); font-size: 0.75rem; font-weight: 600;
-    cursor: pointer; transition: var(--trans); font-family: inherit; text-align: center;
+  .chat-stream { flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .msg-bubble { max-width: 86%; padding: 9px 12px; border-radius: 12px; font-size: 0.8rem; line-height: 1.45; }
+  .msg-user { align-self: flex-end; background: var(--g-blue); color: #ffffff; border-bottom-right-radius: 4px; }
+  [data-theme="dark"] .msg-user { color: #121316; }
+  .msg-bot { align-self: flex-start; background: var(--surface); border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 4px; }
+  .coach-tip {
+    background: var(--g-amber-bg); color: var(--g-amber);
+    font-size: 0.74rem; border-radius: 8px; padding: 7px 10px;
   }
-  .tab-btn:hover { color: var(--text); background: rgba(255,255,255,0.03); }
-  .tab-btn.active {
-    background: linear-gradient(135deg, rgba(99,102,241,0.25), rgba(236,72,153,0.18));
-    color: white; border: 1px solid rgba(99,102,241,0.4);
+  .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .chip-item {
+    padding: 4px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 600;
+    background: var(--surface-tonal); color: var(--text-secondary); cursor: pointer; transition: var(--trans);
   }
-  .tab-pane { display: none; }
-  .tab-pane.active { display: block; animation: fadeIn 0.3s ease; }
-  @keyframes fadeIn { from{opacity:0;transform:translateY(6px);} to{opacity:1;transform:translateY(0);} }
+  .chip-item:hover { background: var(--g-blue-soft); color: var(--g-blue); }
+  .chat-input-box { display: flex; gap: 8px; padding: 10px; background: var(--surface); border-top: 1px solid var(--border-subtle); }
 
-  /* BANT RADAR SCORECARD */
-  .bant-grid {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.25rem;
+  /* BANNERS (Inline Error + HITL Approval) */
+  .banner {
+    border-radius: var(--radius-md); padding: 14px 18px; margin-bottom: 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    border: 1px solid var(--border);
   }
-  .bant-box {
-    background: #080d1a; border: 1px solid var(--border); border-radius: var(--radius-sm);
-    padding: 12px; text-align: center;
-  }
-  .bant-score { font-size: 1.4rem; font-weight: 800; font-family: 'Fira Code', monospace; line-height: 1; }
-  .bant-label { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 4px; font-weight: 700; }
-
-  /* HUMAN APPROVAL BANNER */
-  .hitl-banner {
-    background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(236,72,153,0.12));
-    border: 1px solid rgba(245,158,11,0.4); border-radius: var(--radius);
-    padding: 1.25rem; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between;
-    box-shadow: 0 4px 20px rgba(245,158,11,0.15); animation: pulseBorder 2s infinite;
-  }
-  @keyframes pulseBorder { 0%,100%{border-color:rgba(245,158,11,0.4);} 50%{border-color:rgba(245,158,11,0.8);} }
-  .hitl-info h4 { font-size: 0.95rem; font-weight: 700; color: #fbbf24; display: flex; align-items: center; gap: 8px; }
-  .hitl-info p { font-size: 0.8rem; color: #fde68a; margin-top: 2px; }
+  .error-banner { background: var(--g-red-bg); border-color: transparent; color: var(--g-red); }
+  .hitl-banner { background: var(--g-amber-bg); border-color: transparent; color: var(--g-amber); }
+  .hitl-banner.approval-complete { background: var(--g-green-bg); color: var(--g-green); }
+  .hitl-banner.approval-rejected { background: var(--g-red-bg); color: var(--g-red); }
+  .hitl-info h4 { font-size: 0.88rem; font-weight: 700; }
+  .hitl-info p { font-size: 0.78rem; margin-top: 2px; opacity: 0.92; }
   .hitl-actions { display: flex; gap: 8px; }
   .btn-approve {
-    background: #10b981; color: white; padding: 8px 14px; border-radius: 6px; border: none;
-    font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: var(--trans);
+    background: var(--g-green); color: #ffffff; padding: 7px 14px; border-radius: 999px; border: none;
+    font-size: 0.76rem; font-weight: 600; cursor: pointer;
   }
-  .btn-approve:hover { background: #059669; transform: translateY(-1px); }
   .btn-reject {
-    background: rgba(244,63,94,0.15); border: 1px solid rgba(244,63,94,0.4); color: #fda4af;
-    padding: 8px 14px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: var(--trans);
+    background: var(--surface); color: var(--g-red); border: 1px solid var(--border);
+    padding: 7px 14px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; cursor: pointer;
   }
-  .btn-reject:hover { background: rgba(244,63,94,0.3); }
 
-  /* CODE & TRACE BLOCKS */
-  .code-viewer {
-    background: #060913; border: 1px solid var(--border); border-radius: var(--radius-sm);
-    padding: 1rem; font-family: 'Fira Code', monospace; font-size: 0.78rem; color: #cbd5e1;
-    overflow-x: auto; max-height: 420px; line-height: 1.7; white-space: pre-wrap; word-break: break-word;
+  /* MATERIAL 3 NAVIGATION TABS */
+  .tab-nav {
+    display: flex; gap: 4px; border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: 16px; overflow-x: auto;
   }
-  .trace-list {
-    display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto;
+  .tab-btn {
+    padding: 10px 14px; border: none; border-bottom: 2px solid transparent;
+    background: transparent; color: var(--text-secondary); font-size: 0.8rem; font-weight: 600;
+    cursor: pointer; font-family: inherit; white-space: nowrap; transition: var(--trans);
   }
+  .tab-btn:hover { color: var(--text); background: var(--surface-tonal); border-radius: 8px 8px 0 0; }
+  .tab-btn.active { color: var(--g-blue); border-bottom-color: var(--g-blue); }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* LOOKER / ANALYTICS BANT SCORECARD */
+  .bant-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .bant-box {
+    background: var(--bg); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+    padding: 14px; text-align: left;
+  }
+  .bant-score { font-size: 1.45rem; font-weight: 700; color: var(--text); letter-spacing: -0.02em; }
+  .bant-label { font-size: 0.7rem; color: var(--text-secondary); font-weight: 600; margin-top: 2px; }
+  .telemetry-strip {
+    font-size: 0.75rem; margin-bottom: 12px; padding: 9px 14px;
+    border-radius: var(--radius-sm); background: var(--surface-tonal);
+    color: var(--text-secondary); display: flex; gap: 16px; flex-wrap: wrap;
+  }
+  .assessment-box {
+    font-size: 0.84rem; color: var(--text); background: var(--g-blue-soft);
+    padding: 12px 14px; border-radius: var(--radius-sm); margin-bottom: 14px;
+  }
+  .summary-grid, .research-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px;
+  }
+  .summary-item, .research-card {
+    background: var(--bg); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 12px 14px;
+  }
+  .summary-item span, .research-card b {
+    display: block; font-size: 0.72rem; color: var(--text-secondary); font-weight: 600; margin-bottom: 4px;
+  }
+  .summary-item strong { font-size: 1.1rem; color: var(--g-blue); }
+  .research-card p { font-size: 0.82rem; color: var(--text); }
+
+  /* GMAIL COMPOSE / MESSAGE PANE */
+  .gmail-shell {
+    border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; background: var(--surface);
+  }
+  .gmail-toolbar {
+    background: var(--surface-tonal); padding: 10px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .gmail-app-label { font-size: 0.74rem; font-weight: 700; color: var(--text-secondary); }
+  .gmail-header { padding: 14px 16px; border-bottom: 1px solid var(--border-subtle); }
+  .gmail-subject { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .gmail-alt-subject { font-size: 0.78rem; color: var(--text-secondary); }
+  .gmail-body {
+    padding: 16px; font-size: 0.85rem; line-height: 1.65; color: var(--text);
+    white-space: pre-wrap; word-break: break-word; min-height: 160px;
+  }
+
+  /* GOOGLE CALENDAR AGENDA PANE */
+  .gcal-slot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0 14px; }
+  .gcal-slot {
+    border: 1px solid var(--border); border-left: 4px solid var(--g-blue);
+    border-radius: var(--radius-sm); padding: 10px 12px; background: var(--bg);
+  }
+  .gcal-slot strong { display: block; font-size: 0.8rem; color: var(--text); }
+  .gcal-slot span { display: block; font-size: 0.72rem; color: var(--text-secondary); margin-top: 2px; }
+
+  /* CLOUD LOGGING TRACE */
+  .trace-list { display: flex; flex-direction: column; gap: 6px; max-height: 400px; overflow-y: auto; }
   .trace-item {
-    background: #080d1a; border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px;
-    font-family: 'Fira Code', monospace; font-size: 0.75rem; display: flex; align-items: flex-start; gap: 10px;
+    background: var(--bg); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);
+    padding: 9px 12px; font-family: 'JetBrains Mono', monospace; font-size: 0.74rem;
+    display: flex; align-items: flex-start; gap: 10px;
   }
   .trace-badge {
-    font-weight: 700; font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; text-transform: uppercase;
+    font-weight: 700; font-size: 0.64rem; padding: 2px 7px; border-radius: 999px;
+    background: var(--g-blue-soft); color: var(--g-blue); white-space: nowrap;
   }
-  .tb-tool { background: rgba(6,182,212,0.15); color: var(--cyan); border: 1px solid rgba(6,182,212,0.3); }
-  .tb-handoff { background: rgba(99,102,241,0.2); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.4); }
-  .tb-schema { background: rgba(16,185,129,0.15); color: var(--emerald); border: 1px solid rgba(16,185,129,0.3); }
-  .tb-gate { background: rgba(245,158,11,0.15); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+  .tb-gate { background: var(--g-amber-bg); color: var(--g-amber); }
+  .tb-schema { background: var(--g-green-bg); color: var(--g-green); }
 
-  /* CHAT / OBJECTION COACH */
-  .chat-widget {
-    background: #080d1a; border: 1px solid var(--border); border-radius: var(--radius-sm);
-    height: 380px; display: flex; flex-direction: column; overflow: hidden;
-  }
-  .chat-stream { flex: 1; padding: 1rem; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-  .msg-bubble { max-width: 82%; padding: 9px 14px; border-radius: 10px; font-size: 0.82rem; line-height: 1.5; }
-  .msg-user { align-self: flex-end; background: linear-gradient(135deg, var(--primary), #4338ca); color: white; }
-  .msg-bot { align-self: flex-start; background: #15223e; border: 1px solid var(--border); color: #e2e8f0; }
-  .coach-tip {
-    background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3);
-    color: #fbbf24; font-size: 0.75rem; border-radius: 6px; padding: 6px 10px; margin-top: 4px;
-  }
-  .chip-row { display: flex; gap: 5px; flex-wrap: wrap; padding: 6px 12px; background: var(--surface); border-top: 1px solid var(--border); }
-  .chip-item {
-    padding: 3px 8px; border-radius: 12px; font-size: 0.68rem; font-weight: 600;
-    background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--text-muted);
-    cursor: pointer; transition: var(--trans);
-  }
-  .chip-item:hover { border-color: var(--primary); color: white; background: rgba(99,102,241,0.15); }
-  .chat-input-box { display: flex; gap: 8px; padding: 10px; background: var(--surface); border-top: 1px solid var(--border); }
-
-  /* CRM TABLE */
-  .crm-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  /* GOOGLE SHEETS DATA TABLE */
+  .crm-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
   .crm-table th {
-    background: #080d1a; padding: 10px; text-align: left; font-size: 0.7rem; font-weight: 700;
-    color: var(--text-muted); text-transform: uppercase; border-bottom: 1px solid var(--border);
+    background: var(--surface-tonal); padding: 10px 12px; text-align: left;
+    font-size: 0.71rem; font-weight: 700; color: var(--text-secondary);
+    text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--border);
   }
-  .crm-table td { padding: 10px; border-bottom: 1px solid var(--border); }
-  .badge-hot { background: rgba(244,63,94,0.15); color: #fda4af; border: 1px solid rgba(244,63,94,0.3); padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 0.7rem; }
-  .badge-warm { background: rgba(245,158,11,0.15); color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 0.7rem; }
+  .crm-table td { padding: 10px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text); }
+  .crm-table tbody tr:hover { background: var(--surface-tonal); }
+  .badge-hot { background: var(--g-red-bg); color: var(--g-red); padding: 3px 8px; border-radius: 999px; font-weight: 700; font-size: 0.7rem; }
+  .badge-warm { background: var(--g-amber-bg); color: var(--g-amber); padding: 3px 8px; border-radius: 999px; font-weight: 700; font-size: 0.7rem; }
 
-  /* SPINNER */
   .spinner {
-    display: inline-block; width: 14px; height: 14px;
-    border: 2px solid rgba(255,255,255,0.3); border-top-color: white;
-    border-radius: 50%; animation: spin 0.8s linear infinite;
+    display: inline-block; width: 13px; height: 13px;
+    border: 2px solid rgba(255,255,255,0.35); border-top-color: currentColor;
+    border-radius: 50%; animation: spin 0.75s linear infinite;
   }
-  @keyframes spin { to{transform:rotate(360deg);} }
-</style>
-<style>
-  :root {
-    --bg:#f4f7fb; --surface:#ffffff; --surface-2:#f8fafc; --border:#dbe4ef;
-    --text:#14213d; --text-muted:#64748b; --text-dim:#94a3b8; --primary:#2563eb;
-    --cyan:#2563eb; --emerald:#15803d; --amber:#b45309; --rose:#dc2626;
-    --shadow:0 8px 24px rgba(30,64,100,.08); --radius:14px; --radius-sm:10px;
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 1080px) {
+    .workspace-grid { grid-template-columns: 1fr; }
+    .pipeline-track { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
-  * { box-sizing:border-box; }
-  body { background:var(--bg); color:var(--text); font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
-  nav { background:#fff; border-bottom:1px solid var(--border); box-shadow:0 2px 10px rgba(30,64,100,.04); }
-  .brand-badge { background:var(--primary); box-shadow:none; }
-  .brand-text h1 { color:var(--text); letter-spacing:-.03em; }
-  .brand-text p,.section-label,.main-subtitle,.node-sub,.card-subtitle { color:var(--text-muted); }
-  .nav-pill { border-radius:999px; font-size:.72rem; }
-  .pill-iit { background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; }
-  .pill-status { background:#f0fdf4; color:#166534; border:1px solid #bbf7d0; }
-  .pulse-dot { animation:none; }
-  .hero-section { background:linear-gradient(180deg,#fff 0%,#f4f7fb 100%); border-bottom:1px solid var(--border); padding:2rem 2rem 1.5rem; }
-  .main-title { color:var(--text)!important; background:none!important; -webkit-text-fill-color:var(--text)!important; font-size:clamp(1.8rem,3vw,2.6rem); letter-spacing:-.04em; }
-  .pipeline-track { max-width:1320px; margin:1.5rem auto 0; gap:10px; }
-  .pipeline-node { background:#fff; border:1px solid var(--border); border-radius:12px; box-shadow:0 2px 8px rgba(30,64,100,.04); color:var(--text); padding:12px 10px; }
-  .pipeline-node.active { border-color:#93c5fd; background:#eff6ff; box-shadow:0 0 0 3px #dbeafe; }
-  .pipeline-node.done { border-color:#86efac; background:#f0fdf4; }
-  .node-icon { filter:none; }
-  .workspace-grid { max-width:1400px; grid-template-columns:320px 1fr; gap:1.25rem; padding:1.5rem 2rem 3rem; }
-  .card { background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow); border-radius:var(--radius); }
-  .card-header,.tab-nav { border-color:var(--border); }
-  .card-title { color:var(--text); }
-  .form-label { color:#475569; font-size:.76rem; }
-  .form-input,.form-select { background:#fff; color:var(--text); border:1px solid #cbd5e1; border-radius:9px; }
-  .form-input:focus,.form-select:focus { border-color:#60a5fa; box-shadow:0 0 0 3px #dbeafe; }
-  .btn,.btn-primary { background:var(--primary); border:0; box-shadow:0 4px 10px rgba(37,99,235,.2); }
-  .btn:hover,.btn-primary:hover { background:#1d4ed8; transform:translateY(-1px); }
-  .btn-preset { background:#fff; color:#334155; border:1px solid var(--border); border-radius:999px; }
-  .btn-preset:hover { background:#eff6ff; color:#1d4ed8; border-color:#93c5fd; }
-  .hitl-banner { background:#fffbeb; border:1px solid #fcd34d; box-shadow:0 6px 18px rgba(180,83,9,.08); }
-  .hitl-banner.approval-complete { background:#f0fdf4; border-color:#86efac; }.hitl-banner.approval-complete .hitl-info h4,.hitl-banner.approval-complete .hitl-info p { color:#166534; }
-  .hitl-banner.approval-rejected { background:#fff1f2; border-color:#fecdd3; }.hitl-banner.approval-rejected .hitl-info h4,.hitl-banner.approval-rejected .hitl-info p { color:#9f1239; }
-  .hitl-info h4 { color:#92400e; }.hitl-info p { color:#78350f; }
-  .btn-approve { background:#15803d; }.btn-approve:hover { background:#166534; }.btn-reject { color:#b91c1c; background:#fff; border-color:#fecaca; }
-  .tab-btn { color:#64748b; }.tab-btn.active { color:#1d4ed8; border-bottom-color:#2563eb; }
-  .bant-card { background:#fff; border-color:var(--border); box-shadow:none; }
-  .bant-box { background:#fff; border:1px solid var(--border); box-shadow:none; border-radius:12px; }
-  .bant-label { color:var(--text-muted); }.bant-score { color:var(--text)!important; }
-  .code-viewer { background:#f8fafc; color:#334155; border:1px solid var(--border); border-radius:10px; font-family:inherit; line-height:1.6; }
-  .trace-list { gap:0; }.trace-item { background:#fff; color:var(--text); border:0; border-left:3px solid #bfdbfe; border-radius:0; box-shadow:none; padding:12px 14px; }
-  .trace-badge { border-radius:999px; }.tb-tool,.tb-handoff,.tb-schema,.tb-gate { background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; }
-  .tb-gate { background:#fffbeb; color:#92400e; border-color:#fcd34d; }
-  .chat-widget { background:#fff; border-color:var(--border); }.chat-stream { background:#f8fafc; }.msg-bot { background:#eff6ff; border-color:#bfdbfe; color:#1e3a8a; }.msg-user { background:#2563eb; }
-  .crm-table th { background:#f8fafc; color:#64748b; border-color:var(--border); }.crm-table td { border-color:#e2e8f0; color:#334155; }
-  .summary-grid,.research-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-bottom:14px; }
-  .kpi-strip { max-width:1400px; margin:1rem auto 0; padding:0 2rem; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; }
-  .kpi-strip>div { background:#fff; border:1px solid var(--border); border-radius:12px; padding:14px 16px; box-shadow:0 3px 12px rgba(30,64,100,.05); }
-  .kpi-strip span { display:block; color:#64748b; font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; }.kpi-strip strong { display:block; color:#1d4ed8; font-size:1.35rem; margin-top:4px; }
-  .summary-item,.research-grid>div { padding:13px; background:#f8fafc; border:1px solid var(--border); border-radius:10px; }
-  .summary-item span,.research-grid b { display:block; color:#64748b; font-size:.76rem; margin-bottom:4px; }.summary-item strong { font-size:1.15rem; color:#1d4ed8; }
-  .evidence { color:#475569; line-height:1.55; }.crm-summary { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:10px; }.crm-summary strong { font-size:1.1rem; color:#1d4ed8; }.crm-summary span { color:#475569; }
-  pre { white-space:pre-wrap; font:inherit; color:#475569; margin:4px 0 12px; }
-  .badge-hot { background:#fff1f2; color:#be123c; border-color:#fecdd3; }.badge-warm { background:#fffbeb; color:#a16207; border-color:#fde68a; }
-  .section-label { color:#2563eb; }
-  @media(max-width:1080px){.workspace-grid{grid-template-columns:1fr;padding:1rem;}.hero-section{padding:1.5rem 1rem;}.pipeline-track{overflow-x:auto;justify-content:flex-start;}.pipeline-node{min-width:150px;}.kpi-strip{padding:0 1rem;grid-template-columns:repeat(3,minmax(0,1fr));}}
-  @media(max-width:640px){nav .nav-inner{align-items:flex-start;gap:10px}.nav-right{display:none}.brand-text h1{font-size:1rem}.main-title{font-size:1.8rem}.workspace-grid{padding:.75rem}.tab-nav{overflow-x:auto}.tab-btn{white-space:nowrap}.crm-table{min-width:0;width:100%;table-layout:fixed;font-size:.62rem}.crm-table th,.crm-table td{padding:6px 4px;overflow-wrap:anywhere}.crm-table th:first-child,.crm-table td:first-child{display:none}.kpi-strip{padding:0 .75rem;grid-template-columns:repeat(2,minmax(0,1fr));}}
-  @media screen and (max-width:1080px){main.workspace-grid{grid-template-columns:1fr!important;min-width:0!important}.workspace-grid>div{min-width:0!important;max-width:100%!important}.form-input,.form-select{width:100%!important;min-width:0!important;max-width:100%!important}}
-  @media screen and (max-width:640px){.tab-nav{max-width:100%;overflow-x:auto}.bant-grid{grid-template-columns:repeat(2,minmax(0,1fr));min-width:0}.bant-box{min-width:0}.code-viewer{min-width:0;overflow-wrap:anywhere}}
+  @media (max-width: 640px) {
+    .pipeline-track, .kpi-strip, .bant-grid, .summary-grid, .research-grid, .gcal-slot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    nav { padding: 0 14px; }
+    .hero-section, .kpi-strip, .workspace-grid { padding-left: 14px; padding-right: 14px; }
+  }
 </style>
 </head>
 <body>
@@ -343,100 +385,102 @@
 <nav>
   <div class="nav-inner">
     <div class="brand">
-      <div class="brand-badge">S</div>
+      <div class="brand-badge">SF</div>
       <div class="brand-text">
         <h1>SalesFlow AI</h1>
-        <p>SalesAI SDR · AI Sales Development Platform</p>
+        <p>Enterprise SDR Suite · Built by Vinay Bhardwaj &amp; Siddhant Bajpai</p>
       </div>
     </div>
     <div class="nav-right">
-      <span class="nav-pill pill-iit" id="provider-pill">AI Provider · checking… · Workspace</span>
-      <span class="nav-pill pill-status" style="display:none;"><span class="pulse-dot"></span> Live workspace</span>
+      <span class="nav-pill" id="provider-pill">Router · Checking status</span>
+      <button type="button" class="theme-btn" id="theme-toggle-btn" onclick="toggleTheme()">Dark mode</button>
     </div>
   </div>
 </nav>
 
 <header class="hero-section">
-    <div class="section-label">SALES INTELLIGENCE WORKSPACE</div>
-  <h2 class="main-title">AI-powered prospect intelligence</h2>
-  <p class="main-subtitle">
-    Research, qualification, personalized outreach and CRM automation in one focused workspace.
-  </p>
+  <div class="hero-top">
+    <div>
+      <div class="section-label">Sales Intelligence Workspace</div>
+      <h2 class="main-title">Prospect qualification, outreach, and CRM orchestration</h2>
+      <p class="main-subtitle">Modular Workspace layout combining Forms intake, Looker analytics, Gmail drafting, Calendar scheduling, and Sheets CRM views.</p>
+    </div>
+  </div>
 
-  <!-- 6-AGENT PIPELINE TRACK -->
+  <!-- 6-STAGE ORCHESTRATION RAIL -->
   <div class="pipeline-track">
     <div id="pnode-1" class="pipeline-node">
-      <div class="node-icon">🔍</div>
+      <div class="node-step">Stage 01</div>
       <div class="node-name">Prospect Research</div>
-      <div class="node-sub">Web Research Tool</div>
+      <div class="node-sub">Parallel Web Signals</div>
     </div>
     <div id="pnode-2" class="pipeline-node">
-      <div class="node-icon">🏢</div>
+      <div class="node-step">Stage 02</div>
       <div class="node-name">Company Intel</div>
-      <div class="node-sub">Tech Stack Tool</div>
+      <div class="node-sub">Firmographics &amp; Stack</div>
     </div>
     <div id="pnode-3" class="pipeline-node">
-      <div class="node-icon">🎯</div>
+      <div class="node-step">Stage 03</div>
       <div class="node-name">Lead Qualification</div>
-      <div class="node-sub">BANT Matrix (0-100)</div>
+      <div class="node-sub">BANT Scoring (0-100)</div>
     </div>
     <div id="pnode-4" class="pipeline-node">
-      <div class="node-icon">✍️</div>
+      <div class="node-step">Stage 04</div>
       <div class="node-name">Email Writer</div>
-      <div class="node-sub">EmailTool (PAS & A/B)</div>
+      <div class="node-sub">Gmail Draft + Reflection</div>
     </div>
     <div id="pnode-5" class="pipeline-node">
-      <div class="node-icon">📅</div>
+      <div class="node-step">Stage 05</div>
       <div class="node-name">Meeting Coord</div>
-      <div class="node-sub">CalendarTool (Slots)</div>
+      <div class="node-sub">Google Calendar Slots</div>
     </div>
     <div id="pnode-6" class="pipeline-node">
-      <div class="node-icon">📋</div>
+      <div class="node-step">Stage 06</div>
       <div class="node-name">CRM Manager</div>
-      <div class="node-sub">CRM & Database Tool</div>
+      <div class="node-sub">Sheets &amp; Audit Sync</div>
     </div>
   </div>
 </header>
 
+<!-- LOOKER STUDIO KPI STRIP -->
 <section class="kpi-strip" aria-label="Pipeline summary">
-  <div><span>Total prospects</span><strong id="kpi-total">—</strong></div>
-  <div><span>Hot leads</span><strong id="kpi-hot">—</strong></div>
-  <div><span>Pending approval</span><strong id="kpi-pending">—</strong></div>
-  <div><span>Pipeline value</span><strong id="kpi-value">—</strong></div>
-  <div><span>Avg. lead score</span><strong id="kpi-score">—</strong></div>
+  <div class="kpi-card"><span>Total Prospects</span><strong id="kpi-total">—</strong></div>
+  <div class="kpi-card"><span>Hot Leads</span><strong id="kpi-hot">—</strong></div>
+  <div class="kpi-card"><span>Pending Approval</span><strong id="kpi-pending">—</strong></div>
+  <div class="kpi-card"><span>Pipeline Value</span><strong id="kpi-value">—</strong></div>
+  <div class="kpi-card"><span>Avg. Lead Score</span><strong id="kpi-score">—</strong></div>
 </section>
 
 <main class="workspace-grid">
 
-  <!-- LEFT COLUMN: CONTROLS & PROSPECT FORM -->
+  <!-- LEFT COLUMN: FORMS INTAKE & GOOGLE CHAT COACH -->
   <div>
-    <div class="card" style="margin-bottom: 1.5rem;">
+    <div class="card" style="margin-bottom: 16px;">
       <div class="card-header">
-        <div class="card-title">🎯 Prospect Target Intake</div>
-        <span id="model-tag" style="font-size:0.7rem;color:var(--cyan);font-family:'Fira Code',monospace;">OpenAI / Gemini</span>
+        <div class="card-title">Prospect Intake</div>
+        <span id="model-tag" class="card-meta">Gemini / Groq</span>
       </div>
 
-      <!-- Presets -->
       <div class="preset-row">
-        <button class="btn-preset" onclick="loadPreset('techvision')">TechVision (SaaS)</button>
-        <button class="btn-preset" onclick="loadPreset('finedge')">FinEdge (Fintech)</button>
-        <button class="btn-preset" onclick="loadPreset('medicare')">MediCare (Health)</button>
+        <button type="button" class="btn-preset" onclick="loadPreset('techvision')">TechVision</button>
+        <button type="button" class="btn-preset" onclick="loadPreset('finedge')">FinEdge</button>
+        <button type="button" class="btn-preset" onclick="loadPreset('medicare')">MediCare</button>
       </div>
 
       <div class="form-group">
-        <label class="form-label">Company Name</label>
+        <label class="form-label" for="in-company">Company Name</label>
         <input type="text" id="in-company" class="form-input" value="TechVision Solutions">
       </div>
       <div class="form-group">
-        <label class="form-label">Contact Full Name</label>
+        <label class="form-label" for="in-contact">Contact Full Name</label>
         <input type="text" id="in-contact" class="form-input" value="Priya Sharma">
       </div>
       <div class="form-group">
-        <label class="form-label">Job Title / Seniority</label>
+        <label class="form-label" for="in-role">Job Title</label>
         <input type="text" id="in-role" class="form-input" value="VP of Sales">
       </div>
       <div class="form-group">
-        <label class="form-label">Industry Vertical</label>
+        <label class="form-label" for="in-industry">Industry Vertical</label>
         <select id="in-industry" class="form-select">
           <option value="B2B SaaS">B2B SaaS / Technology</option>
           <option value="Fintech">Fintech / Financial Services</option>
@@ -446,179 +490,171 @@
         </select>
       </div>
       <div class="form-group">
-        <label class="form-label">Stated Monthly Budget</label>
+        <label class="form-label" for="in-budget">Stated Monthly Budget</label>
         <input type="text" id="in-budget" class="form-input" value="$2,500 - $5,000 / month">
       </div>
       <div class="form-group">
-        <label class="form-label">Sales Trigger / Growth Notes</label>
+        <label class="form-label" for="in-notes">Growth Signals &amp; Context</label>
         <input type="text" id="in-notes" class="form-input" value="Raised $8M Series A; expanding sales team from 10 to 40 reps.">
       </div>
 
-      <button id="btn-run" class="btn btn-primary" onclick="executeSwarm()">
-        <span>Run AI Analysis</span>
+      <button type="button" id="btn-run" class="btn btn-primary" onclick="executeSwarm()">
+        <span>Run Pipeline Analysis</span>
       </button>
-      <div title="Six primary sales agents coordinate with an outreach evaluator before human approval." style="font-size:.75rem;color:var(--text-muted);margin-top:.65rem;text-align:center;">6 AI agents will analyze this prospect.</div>
     </div>
 
-    <!-- LIVE CHAT & OBJECTION REBUTTAL WIDGET -->
+    <!-- GOOGLE CHAT OBJECTION COACH -->
     <div class="card">
       <div class="card-header">
-        <div class="card-title">💬 Objection Coach & Roleplay</div>
-        <div style="display:flex;gap:4px;">
-          <button id="mbtn-chat" class="btn-preset" style="color:var(--text);border-color:var(--primary);" onclick="setChatMode('chat')">Coach</button>
-          <button id="mbtn-roleplay" class="btn-preset" onclick="setChatMode('roleplay')">Roleplay</button>
+        <div class="card-title">Objection Coach Space</div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" id="mbtn-chat" class="btn-preset active" onclick="setChatMode('chat')">Coach</button>
+          <button type="button" id="mbtn-roleplay" class="btn-preset" onclick="setChatMode('roleplay')">Roleplay</button>
         </div>
       </div>
 
       <div class="chip-row">
-        <span class="chip-item" onclick="sendQuick('Your price is way too high for our budget.')">💰 Too expensive</span>
-        <span class="chip-item" onclick="sendQuick('We already use Salesforce and are happy with it.')">🏢 Use Salesforce</span>
-        <span class="chip-item" onclick="sendQuick('Just email me info, I am too busy.')">⏰ Too busy</span>
+        <span class="chip-item" onclick="sendQuick('Your price is way too high for our budget.')">Pricing pushback</span>
+        <span class="chip-item" onclick="sendQuick('We already use Salesforce and are happy with it.')">Existing CRM</span>
+        <span class="chip-item" onclick="sendQuick('Just email me info, I am too busy.')">Too busy</span>
       </div>
 
       <div class="chat-widget">
         <div id="chat-stream" class="chat-stream">
           <div class="msg-bubble msg-bot">
-            👋 Hi Vinay! I am your <strong>SalesAI Coach & Objection Rebuttal Engine</strong>. Type any sales objection or pitch me in Roleplay mode!
+            SalesAI Coach is ready. Enter a prospect objection or switch to Roleplay mode to practice handling pushback.
           </div>
         </div>
         <div class="chat-input-box">
-          <input type="text" id="chat-in" class="form-input" placeholder="Type objection... (Press Enter)" onkeypress="if(event.key==='Enter') sendChat()">
-          <button class="btn btn-primary" style="width:auto;padding:0 14px;" onclick="sendChat()">Send</button>
+          <input type="text" id="chat-in" class="form-input" placeholder="Enter objection..." onkeypress="if(event.key==='Enter') sendChat()">
+          <button type="button" class="btn btn-primary" style="width:auto;padding:0 16px;" onclick="sendChat()">Send</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- RIGHT COLUMN: MULTI-AGENT DOSSIER & RESULTS -->
+  <!-- RIGHT COLUMN: WORKSPACE APP SECTIONS -->
   <div>
 
-    <!-- INLINE ERROR BANNER (Iframe-Safe Replacement for alert()) -->
-    <div id="error-banner" style="display:none;margin-bottom:1rem;padding:12px 16px;border-radius:10px;border:1px solid rgba(244,63,94,0.45);background:rgba(244,63,94,0.12);color:#fecdd3;justify-content:space-between;align-items:center;gap:12px;">
-      <span id="error-banner-text" style="font-size:0.82rem;"></span>
-      <button type="button" onclick="hideErrorBanner()" style="background:none;border:1px solid rgba(254,205,211,0.4);color:#fecdd3;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:0.75rem;">Dismiss</button>
+    <!-- INLINE ERROR BANNER (Iframe-Safe) -->
+    <div id="error-banner" class="banner error-banner" style="display:none;">
+      <span id="error-banner-text" style="font-size:0.82rem;font-weight:500;"></span>
+      <button type="button" class="btn-secondary" onclick="hideErrorBanner()">Dismiss</button>
     </div>
 
-    <!-- IN-MEMORY API KEY MODAL (Iframe-Safe Replacement for window.prompt()) -->
-    <div id="api-key-modal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.72);z-index:9999;align-items:center;justify-content:center;padding:16px;">
-      <div style="background:var(--card-bg, #0f172a);border:1px solid var(--border);border-radius:12px;max-width:400px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.45);">
-        <div style="font-weight:700;font-size:0.95rem;margin-bottom:6px;">API Authorization Required</div>
-        <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:12px;">Enter your <code>SALESAI_API_KEY</code>. Stored strictly in memory for this session.</div>
-        <input id="api-key-input" type="password" class="form-input" style="width:100%;margin-bottom:12px;" placeholder="Enter API key..." autocomplete="off">
+    <!-- IN-MEMORY API KEY MODAL (Iframe-Safe) -->
+    <div id="api-key-modal" style="display:none;position:fixed;inset:0;background:rgba(32,33,36,0.6);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;max-width:400px;width:100%;padding:22px;box-shadow:var(--shadow-md);">
+        <div style="font-weight:700;font-size:1rem;margin-bottom:6px;">API Authorization Required</div>
+        <div style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:14px;">Enter your <code>SALESAI_API_KEY</code>. Stored strictly in browser memory for this session.</div>
+        <input id="api-key-input" type="password" class="form-input" style="margin-bottom:14px;" placeholder="Enter API key..." autocomplete="off">
         <div style="display:flex;justify-content:flex-end;gap:8px;">
-          <button type="button" class="btn-preset" style="width:auto;" onclick="resolveApiKeyModal(false)">Cancel</button>
-          <button type="button" class="btn btn-primary" style="width:auto;padding:6px 14px;" onclick="resolveApiKeyModal(true)">Unlock</button>
+          <button type="button" class="btn btn-secondary" onclick="resolveApiKeyModal(false)">Cancel</button>
+          <button type="button" class="btn btn-primary" style="width:auto;" onclick="resolveApiKeyModal(true)">Unlock</button>
         </div>
       </div>
     </div>
 
-    <!-- HUMAN IN THE LOOP (HITL) APPROVAL BANNER -->
-    <div id="hitl-banner" class="hitl-banner" style="display:none;">
+    <!-- HUMAN IN THE LOOP APPROVAL BANNER -->
+    <div id="hitl-banner" class="banner hitl-banner" style="display:none;">
       <div class="hitl-info">
-        <h4>⚠️ Human approval required</h4>
-        <p id="hitl-text">Lead scored 94/100 (HOT). External dispatch is blocked until approval.</p>
+        <h4>Human Approval Required</h4>
+        <p id="hitl-text">External dispatch is paused until supervisor sign-off.</p>
       </div>
       <div class="hitl-actions">
-        <button class="btn-approve" onclick="resolveApproval('APPROVE')">✅ Approve &amp; Continue</button>
-        <button class="btn-reject" onclick="resolveApproval('REJECT')">❌ Reject</button>
+        <button type="button" class="btn-approve" onclick="resolveApproval('APPROVE')">Approve &amp; Dispatch</button>
+        <button type="button" class="btn-reject" onclick="resolveApproval('REJECT')">Reject</button>
       </div>
     </div>
 
-    <!-- AGENT RESULTS TABS -->
+    <!-- MULTI-SECTION RESULTS CARD -->
     <div class="card">
       <div class="tab-nav">
-        <button class="tab-btn active" onclick="openTab('tab-qual')">🎯 Qualification & BANT</button>
-        <button class="tab-btn" onclick="openTab('tab-trace')">⚡ Execution Trace</button>
-        <button class="tab-btn" onclick="openTab('tab-outreach')">✍️ Outreach & Email</button>
-        <button class="tab-btn" onclick="openTab('tab-meeting')">📅 Meeting Strategy</button>
-        <button class="tab-btn" onclick="openTab('tab-research')">🔍 Research & Tech</button>
-        <button class="tab-btn" onclick="openTab('tab-crm')">📋 CRM & Handoffs</button>
+        <button type="button" class="tab-btn active" onclick="openTab('tab-qual', this)">Qualification (Looker)</button>
+        <button type="button" class="tab-btn" onclick="openTab('tab-trace', this)">Execution Trace (Cloud Log)</button>
+        <button type="button" class="tab-btn" onclick="openTab('tab-outreach', this)">Outreach (Gmail)</button>
+        <button type="button" class="tab-btn" onclick="openTab('tab-meeting', this)">Meetings (Calendar)</button>
+        <button type="button" class="tab-btn" onclick="openTab('tab-research', this)">Research (Intel)</button>
+        <button type="button" class="tab-btn" onclick="openTab('tab-crm', this)">Handoffs &amp; CRM</button>
       </div>
 
-      <!-- TAB 1: QUALIFICATION -->
+      <!-- TAB 1: LOOKER BANT SCORECARD -->
       <div id="tab-qual" class="tab-pane active">
         <div class="bant-grid">
-          <div class="bant-box">
-            <div id="b-total" class="bant-score" style="color:#a5b4fc;">94/100</div>
-            <div class="bant-label">Composite BANT</div>
-          </div>
-          <div class="bant-box">
-            <div id="b-prob" class="bant-score" style="color:#34d399;">85%</div>
-            <div class="bant-label">Win Probability</div>
-          </div>
-          <div class="bant-box">
-            <div id="b-temp" class="bant-score" style="color:#fb7185;">HOT</div>
-            <div class="bant-label">Lead Temp</div>
-          </div>
-          <div class="bant-box">
-            <div id="b-size" class="bant-score" style="color:#fcd34d;font-size:1.1rem;">$24K-$48K</div>
-            <div class="bant-label">Estimated Deal</div>
-          </div>
+          <div class="bant-box"><div id="b-total" class="bant-score">—</div><div class="bant-label">Composite BANT</div></div>
+          <div class="bant-box"><div id="b-prob" class="bant-score">—</div><div class="bant-label">Win Probability</div></div>
+          <div class="bant-box"><div id="b-temp" class="bant-score">—</div><div class="bant-label">Lead Tier</div></div>
+          <div class="bant-box"><div id="b-size" class="bant-score" style="font-size:1.15rem;">—</div><div class="bant-label">Estimated Deal</div></div>
         </div>
 
-        <div id="telemetry-bar" style="font-size:0.75rem;margin-bottom:0.75rem;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:rgba(99,102,241,0.06);color:var(--text-muted);display:flex;gap:14px;flex-wrap:wrap;">
-          <span><strong>Telemetry:</strong> Ready</span>
+        <div id="telemetry-bar" class="telemetry-strip">
+          <span><strong>Telemetry:</strong> Standing by</span>
         </div>
 
-        <div style="font-size:0.8rem;margin-bottom:1rem;color:var(--text-muted);" id="b-reason">
-          <strong>Executive Assessment:</strong> Exceptional fit with our AI Sales automation platform; recent funding provides dedicated budget and team expansion creates acute urgency.
+        <div class="assessment-box" id="b-reason">
+          <strong>Executive Assessment:</strong> Run pipeline analysis to evaluate BANT qualification and routing tier.
         </div>
 
-        <div class="code-viewer" id="out-qual">
-          Run AI Analysis to calculate BANT qualification and ICP fit.
-        </div>
+        <div id="out-qual"></div>
       </div>
 
-      <!-- TAB 2: EXECUTION TRACE -->
+      <!-- TAB 2: CLOUD LOGGING TRACE -->
       <div id="tab-trace" class="tab-pane">
-        <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:10px;">Real-Time OpenAI Agents SDK Execution, Tool Invocations & Handoff Logs:</div>
         <div id="trace-container" class="trace-list">
           <div class="trace-item">
-            <span class="trace-badge tb-handoff">HANDOFF</span>
-            <div><code>SDROrchestratorAgent</code> initialized. Standing by for target intake.</div>
+            <span class="trace-badge">STANDBY</span>
+            <div><strong>[SDROrchestratorAgent]</strong> Standing by for target intake. SSE stream events appear here live.</div>
           </div>
         </div>
       </div>
 
-      <!-- TAB 3: OUTREACH -->
+      <!-- TAB 3: GMAIL OUTREACH PANE -->
       <div id="tab-outreach" class="tab-pane">
-        <div style="margin-bottom:1rem;" id="out-email-head">
-          <div style="font-size:0.85rem;font-weight:700;color:var(--cyan);margin-bottom:4px;" id="out-sub-a">Subject A: Scaling TechVision Solutions' SDR team, Priya?</div>
-          <div style="font-size:0.8rem;color:var(--text-muted);" id="out-sub-b">Subject B: Quick question on TechVision's lead triage</div>
-        </div>
-        <div class="code-viewer" id="out-email-body">
-Outreach email drafts and HTML templates will appear here after agent execution...
+        <div class="gmail-shell">
+          <div class="gmail-toolbar">
+            <span class="gmail-app-label">Gmail Draft Composer</span>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button type="button" class="btn btn-secondary" onclick="switchSubjectVariant('A')">Subject A</button>
+              <button type="button" class="btn btn-secondary" onclick="switchSubjectVariant('B')">Subject B</button>
+              <button type="button" class="btn btn-secondary" onclick="copyOutreachDraft()">Copy Draft</button>
+            </div>
+          </div>
+          <div class="gmail-header">
+            <div class="gmail-subject" id="out-sub-a">Subject A: Waiting for analysis</div>
+            <div class="gmail-alt-subject" id="out-sub-b">Subject B: Variant B will appear after generation</div>
+            <div class="gmail-alt-subject" id="out-email-meta" style="margin-top:4px;">Recipient: — · Approval: PENDING_APPROVAL</div>
+          </div>
+          <div class="gmail-body" id="out-email-body">Outreach email drafts and personalization evidence will render here after pipeline execution.</div>
         </div>
       </div>
 
-      <!-- TAB 4: MEETING STRATEGY -->
+      <!-- TAB 4: GOOGLE CALENDAR PANE -->
       <div id="tab-meeting" class="tab-pane">
-        <div class="code-viewer" id="out-meeting">
-Available discovery slots and meeting agendas will appear here...
+        <div id="out-meeting" style="font-size:0.84rem;color:var(--text-secondary);">
+          Available discovery slots, meeting agenda, and calendar hold details will appear here.
         </div>
       </div>
 
       <!-- TAB 5: RESEARCH & TECH STACK -->
       <div id="tab-research" class="tab-pane">
-        <div class="code-viewer" id="out-research">
-Company firmographics, tech stack footprints, and pain points will appear here...
+        <div id="out-research" style="font-size:0.84rem;color:var(--text-secondary);">
+          Company firmographics, technology stack signals, and operational pain points will appear here.
         </div>
       </div>
 
-      <!-- TAB 6: CRM STATE & AUDIT -->
+      <!-- TAB 6: CRM STATE & HANDOFFS -->
       <div id="tab-crm" class="tab-pane">
-        <div class="code-viewer" id="out-crm">
-CRM master state machine and timestamped handoff audit trail will appear here...
+        <div id="out-crm" style="font-size:0.84rem;color:var(--text-secondary);">
+          CRM state transitions and multi-agent handoff audit trail will appear here.
         </div>
       </div>
-
     </div>
 
-    <!-- LIVE CRM TABLE -->
-    <div class="card" style="margin-top: 1.5rem;">
+    <!-- GOOGLE SHEETS STYLE CRM TABLE -->
+    <div class="card" style="margin-top: 16px;">
       <div class="card-header">
-        <div class="card-title">🗄️ Relational CRM Leads (SQLite Backed)</div>
-        <button class="btn-preset" style="width:auto;" onclick="loadCRMTable()">🔄 Refresh CRM</button>
+        <div class="card-title">Relational CRM Ledger (Sheets View)</div>
+        <button type="button" class="btn btn-secondary" onclick="loadCRMTable()">Refresh Rows</button>
       </div>
       <div style="overflow-x:auto;">
         <table class="crm-table">
@@ -634,7 +670,7 @@ CRM master state machine and timestamped handoff audit trail will appear here...
             </tr>
           </thead>
           <tbody id="crm-table-body">
-            <tr><td colspan="7">Loading live CRM data…</td></tr>
+            <tr><td colspan="7" style="color:var(--text-secondary);">Loading CRM records...</td></tr>
           </tbody>
         </table>
       </div>
@@ -648,10 +684,20 @@ CRM master state machine and timestamped handoff audit trail will appear here...
 let currentChatMode = 'chat';
 let activeSessionData = null;
 let approvalDecisionInFlight = false;
+let currentEmailSubjects = { a: '', b: '', active: 'A' };
+
 window.__SALESAI_API_KEY = '';
 
 function safe(value) {
   return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  const btn = document.getElementById('theme-toggle-btn');
+  if (btn) btn.textContent = next === 'dark' ? 'Light mode' : 'Dark mode';
 }
 
 function showErrorBanner(msg) {
@@ -716,40 +762,11 @@ function resolveApiKeyModal(submitted) {
   };
 })();
 
-async function checkSystemStatus() {
-  try {
-    const res = await fetch('/api/status');
-    const data = await res.json();
-    if(data.ai_provider) {
-      const failoverTag = data.router && data.router.groq_configured ? ' · Groq Failover Ready' : '';
-      if(data.execution_mode === "LIVE_AGENT_EXECUTION") {
-        const providerLabel = data.ai_provider === 'Gemini' ? `Gemini (${data.model})` : `${data.ai_provider} · ${data.model}`;
-        document.getElementById('provider-pill').innerText = `AI Provider · ${providerLabel} · Live${failoverTag}`;
-        document.getElementById('model-tag').innerText = `${data.ai_provider} (${data.model})`;
-      } else {
-        document.getElementById('provider-pill').innerText = `AI Provider · ${data.ai_provider} · Demo fallback`;
-        document.getElementById('model-tag').innerText = `Execution: DEMO FALLBACK MODE`;
-      }
-      if(data.last_telemetry && data.last_telemetry.latency_ms) {
-        updateTelemetryBar({
-          total_calls: 1,
-          total_latency_ms: data.last_telemetry.latency_ms,
-          total_tokens_estimate: data.last_telemetry.tokens_estimate,
-          providers_used: [data.last_telemetry.provider],
-        });
-      }
-    }
-  } catch(e) {
-    document.getElementById('provider-pill').innerText = 'AI Provider · unavailable · Workspace';
-  }
-}
-checkSystemStatus();
-
 function updateTelemetryBar(tel) {
   const bar = document.getElementById('telemetry-bar');
   if (!bar || !tel) return;
   const providers = Array.isArray(tel.providers_used) && tel.providers_used.length
-    ? tel.providers_used.join(' → ')
+    ? tel.providers_used.join(' -> ')
     : 'LocalEngine';
   bar.innerHTML = `
     <span><strong>Calls:</strong> ${safe(tel.total_calls ?? 0)}</span>
@@ -761,17 +778,44 @@ function updateTelemetryBar(tel) {
 
 function renderTraceItemHtml(t) {
   const typeStr = String(t.type || 'EVENT');
-  let bclass = 'tb-handoff';
-  if(typeStr.includes('TOOL')) bclass = 'tb-tool';
-  if(typeStr.includes('STRUCTURED')) bclass = 'tb-schema';
-  if(typeStr.includes('APPROVAL')) bclass = 'tb-gate';
+  let bclass = '';
+  if (typeStr.includes('APPROVAL')) bclass = 'tb-gate';
+  else if (typeStr.includes('STRUCTURED') || typeStr.includes('COMPLETE')) bclass = 'tb-schema';
   return `
     <div class="trace-item">
       <span class="trace-badge ${bclass}">${safe(typeStr)}</span>
-      <div><strong>[${safe(t.agent)}]</strong> ${safe(t.details)} <span style="color:var(--text-dim);font-size:0.68rem;">(${safe(t.timestamp)})</span></div>
+      <div><strong>[${safe(t.agent)}]</strong> ${safe(t.details)} <span style="color:var(--text-tertiary);">(${safe(t.timestamp)})</span></div>
     </div>
   `;
 }
+
+async function checkSystemStatus() {
+  try {
+    const res = await fetch('/api/status');
+    const data = await res.json();
+    if (data.ai_provider) {
+      const failoverTag = data.router && data.router.groq_configured ? ' · Groq Failover' : '';
+      if (data.execution_mode === 'LIVE_AGENT_EXECUTION') {
+        document.getElementById('provider-pill').innerText = `Live Engine · ${data.ai_provider} (${data.model})${failoverTag}`;
+        document.getElementById('model-tag').innerText = `${data.ai_provider} · ${data.model}`;
+      } else {
+        document.getElementById('provider-pill').innerText = `Fallback Mode · ${data.ai_provider}`;
+        document.getElementById('model-tag').innerText = 'DEMO FALLBACK MODE';
+      }
+      if (data.last_telemetry && data.last_telemetry.latency_ms) {
+        updateTelemetryBar({
+          total_calls: 1,
+          total_latency_ms: data.last_telemetry.latency_ms,
+          total_tokens_estimate: data.last_telemetry.tokens_estimate,
+          providers_used: [data.last_telemetry.provider],
+        });
+      }
+    }
+  } catch (e) {
+    document.getElementById('provider-pill').innerText = 'Status unavailable';
+  }
+}
+checkSystemStatus();
 
 async function loadKPIs() {
   try {
@@ -781,47 +825,39 @@ async function loadKPIs() {
     document.getElementById('kpi-pending').innerText = m.pending_approvals_count ?? '—';
     document.getElementById('kpi-value').innerText = m.total_pipeline_value_estimate ?? '—';
     document.getElementById('kpi-score').innerText = m.average_lead_score ? `${m.average_lead_score}/100` : '—';
-  } catch(e) { /* dashboard remains usable when metrics are unavailable */ }
+  } catch (e) {}
 }
 loadKPIs();
 
-function openTab(tabId) {
+function openTab(tabId, btnEl) {
   document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-  document.getElementById(tabId).classList.add('active');
-  event.currentTarget.classList.add('active');
+  const target = document.getElementById(tabId);
+  if (target) target.classList.add('active');
+  const activeBtn = btnEl || (typeof event !== 'undefined' && event.currentTarget) || null;
+  if (activeBtn) activeBtn.classList.add('active');
 }
 
 function loadPreset(key) {
   const presets = {
     techvision: {
-      company: "TechVision Solutions",
-      contact: "Priya Sharma",
-      role: "VP of Sales",
-      industry: "B2B SaaS",
-      budget: "$3,000 - $6,000 / month",
+      company: "TechVision Solutions", contact: "Priya Sharma", role: "VP of Sales",
+      industry: "B2B SaaS", budget: "$3,000 - $6,000 / month",
       notes: "Raised $8M Series A; expanding SDR team from 10 to 40 reps."
     },
     finedge: {
-      company: "FinEdge Capital",
-      contact: "Rahul Gupta",
-      role: "CEO & Co-Founder",
-      industry: "Fintech",
-      budget: "$5,000 / month",
+      company: "FinEdge Capital", contact: "Rahul Gupta", role: "CEO & Co-Founder",
+      industry: "Fintech", budget: "$5,000 / month",
       notes: "Scaling wealthtech advisory; manual lead tracking causing drop-offs."
     },
     medicare: {
-      company: "MediCare HealthTech",
-      contact: "Dr. Ananya Roy",
-      role: "Chief Commercial Officer",
-      industry: "Healthcare",
-      budget: "$4,000 / month",
+      company: "MediCare HealthTech", contact: "Dr. Ananya Roy", role: "Chief Commercial Officer",
+      industry: "Healthcare", budget: "$4,000 / month",
       notes: "Hospital SaaS rollout; needs strict HIPAA-compliant lead qualification."
     }
   };
-
   const p = presets[key];
-  if(p) {
+  if (p) {
     document.getElementById('in-company').value = p.company;
     document.getElementById('in-contact').value = p.contact;
     document.getElementById('in-role').value = p.role;
@@ -833,18 +869,33 @@ function loadPreset(key) {
 
 function setChatMode(mode) {
   currentChatMode = mode;
-  document.getElementById('mbtn-chat').style.borderColor = mode === 'chat' ? 'var(--primary)' : 'var(--border)';
-  document.getElementById('mbtn-roleplay').style.borderColor = mode === 'roleplay' ? 'var(--primary)' : 'var(--border)';
-  
+  document.getElementById('mbtn-chat').classList.toggle('active', mode === 'chat');
+  document.getElementById('mbtn-roleplay').classList.toggle('active', mode === 'roleplay');
   const stream = document.getElementById('chat-stream');
-  stream.innerHTML += `<div class="coach-tip">Switched to <strong>${mode.toUpperCase()} MODE</strong>.</div>`;
+  stream.innerHTML += `<div class="coach-tip">Switched to ${safe(mode.toUpperCase())} mode.</div>`;
   stream.scrollTop = stream.scrollHeight;
 }
 
+function switchSubjectVariant(variant) {
+  currentEmailSubjects.active = variant;
+  const subEl = document.getElementById('out-sub-a');
+  if (!subEl) return;
+  const val = variant === 'B' ? currentEmailSubjects.b : currentEmailSubjects.a;
+  subEl.textContent = `Subject ${variant}: ${val || 'N/A'}`;
+}
+
+function copyOutreachDraft() {
+  const bodyEl = document.getElementById('out-email-body');
+  if (bodyEl && navigator.clipboard) {
+    navigator.clipboard.writeText(bodyEl.textContent || '');
+  }
+}
+
 async function executeSwarm() {
+  hideErrorBanner();
   const btn = document.getElementById('btn-run');
   btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span> Swarm Streaming (SSE)...';
+  btn.innerHTML = '<span class="spinner"></span> Running SSE Pipeline...';
 
   const payload = {
     company_name: document.getElementById('in-company').value,
@@ -855,7 +906,7 @@ async function executeSwarm() {
     notes: document.getElementById('in-notes').value
   };
 
-  for(let i=1; i<=6; i++) {
+  for (let i = 1; i <= 6; i++) {
     document.getElementById(`pnode-${i}`).className = 'pipeline-node active';
   }
   const traceContainer = document.getElementById('trace-container');
@@ -908,7 +959,7 @@ async function executeSwarm() {
       if (completedReport) {
         activeSessionData = completedReport;
         renderResults(completedReport);
-        for(let i=1; i<=6; i++) {
+        for (let i = 1; i <= 6; i++) {
           document.getElementById(`pnode-${i}`).className = 'pipeline-node done';
         }
         loadCRMTable();
@@ -921,10 +972,10 @@ async function executeSwarm() {
         body: JSON.stringify(payload)
       });
       const result = await syncRes.json();
-      if(result.success) {
+      if (result.success) {
         activeSessionData = result.data;
         renderResults(result.data);
-        for(let i=1; i<=6; i++) {
+        for (let i = 1; i <= 6; i++) {
           document.getElementById(`pnode-${i}`).className = 'pipeline-node done';
         }
         loadCRMTable();
@@ -933,28 +984,73 @@ async function executeSwarm() {
         showErrorBanner('Pipeline execution error: ' + (result.detail || 'Unknown error'));
       }
     }
-  } catch(err) {
-    showErrorBanner('Pipeline execution unavailable. Start the backend and retry.');
+  } catch (err) {
+    showErrorBanner('Pipeline execution unavailable. Start the backend service and retry.');
   } finally {
     btn.disabled = false;
-    btn.innerHTML = '<span>Run AI Analysis</span>';
+    btn.innerHTML = '<span>Run Pipeline Analysis</span>';
   }
 }
 
 function renderQualification(q) {
-  const rows = [['Budget',q.budget_score],['Authority',q.authority_score],['Need',q.need_score],['Timeline',q.timeline_score]];
-  return `<div class="summary-grid">${rows.map(x => `<div class="summary-item"><span>${x[0]}</span><strong>${safe(x[1] ?? '—')}</strong></div>`).join('')}</div><p class="evidence"><strong>Assessment:</strong> ${safe(q.reasoning_summary || 'No concise assessment returned.')}</p>`;
+  const rows = [
+    ['Budget Fit', q.budget_score],
+    ['Decision Authority', q.authority_score],
+    ['Business Need', q.need_score],
+    ['Timeline Urgency', q.timeline_score]
+  ];
+  return `<div class="summary-grid">${rows.map(x => `<div class="summary-item"><span>${safe(x[0])}</span><strong>${safe(x[1] ?? '—')} / 25</strong></div>`).join('')}</div>`;
 }
+
 function renderMeeting(m) {
-  if(!m || Object.keys(m).length === 0) return '<strong>Meeting Strategy</strong><p class="evidence">Waiting for approval before meeting coordination.</p>';
-  const slots = (m.suggested_slots || []).map(s => `${safe(s.start_time || '')} · ${safe(s.platform || 'Calendar')}`).join('\n');
-  return `<strong>Meeting Strategy</strong><p class="evidence">${safe(m.meeting_reason || 'Discovery meeting proposed.')}</p><p><strong>Agenda</strong></p><pre>${safe((m.agenda || []).join('\n'))}</pre><p><strong>Available slots</strong></p><pre>${slots || 'Calendar integration not connected'}</pre>`;
+  if (!m || Object.keys(m).length === 0) {
+    return `<div class="assessment-box" style="margin-bottom:0;"><strong>Google Calendar Hold:</strong> Waiting for supervisor approval before discovery slot scheduling.</div>`;
+  }
+  const slots = m.suggested_slots || [];
+  const slotsHtml = slots.length
+    ? `<div class="gcal-slot-grid">${slots.map(s => `<div class="gcal-slot"><strong>${safe(s.slot_id)} · ${safe(s.start_time || '')}</strong><span>${safe(s.timezone || 'IST')} · ${safe(s.platform || 'Calendar')}</span></div>`).join('')}</div>`
+    : '<p style="color:var(--text-secondary);">Calendar integration not connected.</p>';
+  const agenda = (m.agenda || m.agenda_topics || []).map(a => `<li>${safe(a)}</li>`).join('');
+  return `
+    <div style="font-weight:700;color:var(--text);margin-bottom:4px;">Google Calendar Proposed Slots</div>
+    <p style="font-size:0.8rem;color:var(--text-secondary);">${safe(m.meeting_reason || 'Discovery meeting proposed for executive alignment.')}</p>
+    ${slotsHtml}
+    ${agenda ? `<div style="font-weight:700;color:var(--text);margin-bottom:6px;">Agenda</div><ul style="padding-left:18px;color:var(--text);line-height:1.6;">${agenda}</ul>` : ''}
+  `;
 }
+
 function renderResearch(r) {
-  return `<div class="research-grid"><div><b>Company Overview</b><p>${safe(r.business_model || '—')}</p></div><div><b>Industry</b><p>${safe(r.industry || '—')}</p></div><div><b>Technology Signals</b><p>${safe((r.technology_signals || r.tech_stack || []).join(', ') || '—')}</p></div><div><b>Sales Triggers</b><p>${safe((r.growth_signals || r.buying_signals || []).map(x => typeof x === 'string' ? x : x.description).join('; ') || '—')}</p></div><div><b>Pain Points</b><p>${safe((r.pain_points || r.potential_pain_points || []).join('; ') || '—')}</p></div></div>`;
+  const tech = (r.technology_signals || r.tech_stack || []).join(', ') || '—';
+  const triggers = (r.growth_signals || r.buying_signals || []).map(x => typeof x === 'string' ? x : (x.headline || x.description || x.summary || '')).filter(Boolean).join('; ') || '—';
+  const pains = (r.pain_points || r.potential_pain_points || []).join('; ') || '—';
+  return `
+    <div class="research-grid">
+      <div class="research-card"><b>Company Profile</b><p>${safe(r.business_model || r.company_name || '—')}</p></div>
+      <div class="research-card"><b>Industry Vertical</b><p>${safe(r.industry || '—')}</p></div>
+      <div class="research-card"><b>Detected Tech Stack</b><p>${safe(tech)}</p></div>
+      <div class="research-card"><b>Growth &amp; Buying Signals</b><p>${safe(triggers)}</p></div>
+    </div>
+    <div class="research-card"><b>Operational Pain Points</b><p>${safe(pains)}</p></div>
+  `;
 }
+
 function renderCRM(c, handoffs) {
-  return `<div class="crm-summary"><strong>${safe(c.company_name || '—')}</strong><span>${safe(c.contact_name || '—')} · ${safe(c.pipeline_stage || '—')}</span><span>${safe(c.lead_score || '—')}/100 · ${safe(c.approval_status || '—')}</span></div><p class="evidence">Lead ID: ${safe(c.lead_id || '—')} · Approval request: ${safe(c.approval_request_id || '—')}</p><p><strong>Workflow handoffs</strong></p><pre>${safe(handoffs.map(h => `${h.from_agent} → ${h.to_agent}`).join('\n'))}</pre>`;
+  const handoffRows = (handoffs || []).map(h => `
+    <div class="trace-item">
+      <span class="trace-badge">${safe(h.from_agent || h.from || 'Agent')}</span>
+      <div>-> <strong>${safe(h.to_agent || h.to || 'Agent')}</strong>: ${safe(h.context_summary || h.summary || '')}</div>
+    </div>
+  `).join('');
+  return `
+    <div class="summary-grid">
+      <div class="summary-item"><span>CRM Lead ID</span><strong>${safe(c.lead_id || '—')}</strong></div>
+      <div class="summary-item"><span>Pipeline Stage</span><strong>${safe(c.pipeline_stage || '—')}</strong></div>
+      <div class="summary-item"><span>Approval Status</span><strong>${safe(c.approval_status || '—')}</strong></div>
+      <div class="summary-item"><span>Approval Ticket</span><strong>${safe(c.approval_request_id || 'N/A')}</strong></div>
+    </div>
+    <div style="font-weight:700;margin-bottom:8px;color:var(--text);">Handoff Chain</div>
+    <div class="trace-list">${handoffRows || '<div style="color:var(--text-secondary);">No handoffs recorded yet.</div>'}</div>
+  `;
 }
 
 function renderResults(data) {
@@ -965,130 +1061,63 @@ function renderResults(data) {
   const c = data.crm_record || {};
   const traces = data.execution_trace || [];
 
-  // Qualification Tab
-  document.getElementById('b-total').innerText = `${q.lead_score || 94}/100`;
-  document.getElementById('b-prob').innerText = `${q.deal_probability_pct || 85}%`;
-  document.getElementById('b-temp').innerText = q.classification || 'HOT';
-  document.getElementById('b-size').innerText = q.estimated_deal_size || '$24K-$48K';
-  document.getElementById('b-reason').innerHTML = `<strong>Executive Assessment:</strong> ${safe(q.reasoning_summary || 'Qualified lead.')}`;
+  document.getElementById('b-total').innerText = `${q.lead_score ?? 0}/100`;
+  document.getElementById('b-prob').innerText = `${q.deal_probability_pct ?? 0}%`;
+  document.getElementById('b-temp').innerText = q.classification || 'WARM';
+  document.getElementById('b-size').innerText = q.estimated_deal_size || '—';
+  document.getElementById('b-reason').innerHTML = `<strong>Executive Assessment:</strong> ${safe(q.reasoning_summary || 'Qualification complete.')}`;
   if (data.llm_telemetry) updateTelemetryBar(data.llm_telemetry);
   document.getElementById('out-qual').innerHTML = renderQualification(q);
 
-  // Execution Trace Tab
-  if(traces.length > 0) {
-    const tc = document.getElementById('trace-container');
-    tc.innerHTML = traces.map(renderTraceItemHtml).join('');
+  if (traces.length > 0) {
+    document.getElementById('trace-container').innerHTML = traces.map(renderTraceItemHtml).join('');
   }
 
-  // Outreach Tab
-  if(e.primary_email) {
-    document.getElementById('out-sub-a').innerText = `Subject A: ${e.primary_email.subject_line_a}`;
-    document.getElementById('out-sub-b').innerText = `Subject B: ${e.primary_email.subject_line_b}`;
-    document.getElementById('out-email-body').innerText =
-      `EMAIL OUTREACH\n\nTo: ${e.primary_email.recipient || data.target_contact}\n\n${e.primary_email.body_text || ''}\n\nPERSONALIZATION SIGNALS\n${(e.primary_email.personalization_points || []).map(x => '• ' + x).join('\n') || '• No verified personalization signal provided'}\n\n${data.execution_mode === 'DEMO_FALLBACK_MODE' ? 'AI-generated · Demo fallback' : 'AI-generated'}\nHuman approval required before external dispatch.`;
+  if (e.primary_email) {
+    currentEmailSubjects.a = e.primary_email.subject_line_a || e.primary_email.subject || '';
+    currentEmailSubjects.b = e.primary_email.subject_line_b || '';
+    switchSubjectVariant('A');
+    document.getElementById('out-sub-b').textContent = `Subject B: ${currentEmailSubjects.b || 'N/A'}`;
+    document.getElementById('out-email-meta').textContent =
+      `Recipient: ${e.primary_email.recipient || data.target_contact || '—'} · Approval: ${e.primary_email.approval_status || 'PENDING_APPROVAL'} · Mode: ${data.execution_mode || '—'}`;
+    const pts = (e.primary_email.personalization_points || []).map(x => '- ' + x).join('\n');
+    document.getElementById('out-email-body').textContent =
+      `${e.primary_email.body_text || ''}\n\nPersonalization Signals:\n${pts || '- Grounded in prospect context'}`;
   }
 
-  // Meeting Tab
   document.getElementById('out-meeting').innerHTML = renderMeeting(m);
-
-  // Research Tab
   document.getElementById('out-research').innerHTML = renderResearch(r);
-
-  // CRM Tab
   document.getElementById('out-crm').innerHTML = renderCRM(c, data.handoff_trace || []);
 
-  // HITL Banner
-  if(data.requires_human_approval) {
-    document.getElementById('hitl-banner').style.display = 'flex';
-    document.getElementById('hitl-text').innerText = 
+  const hitl = document.getElementById('hitl-banner');
+  if (data.requires_human_approval) {
+    hitl.className = 'banner hitl-banner';
+    hitl.style.display = 'flex';
+    document.getElementById('hitl-text').innerText =
       `Lead ${data.target_company} scored ${q.lead_score}/100 (${q.classification}). External dispatch is blocked until approval.`;
   } else {
-    document.getElementById('hitl-banner').style.display = 'none';
+    hitl.style.display = 'none';
   }
-}
-
-async function simulateClientSwarm(payload) {
-  for(let i=1; i<=6; i++) {
-    document.getElementById(`pnode-${i}`).className = 'pipeline-node active';
-    await new Promise(r => setTimeout(r, 250));
-    document.getElementById(`pnode-${i}`).className = 'pipeline-node done';
-  }
-
-  const mockData = {
-    target_company: payload.company_name,
-    target_contact: payload.contact_name,
-    requires_human_approval: true,
-    qualification: {
-      lead_score: 94,
-      classification: "HOT",
-      deal_probability_pct: 85,
-      estimated_deal_size: "$24,000 - $48,000 ARR",
-      reasoning_summary: "Exceptional fit with AI CRM automation; team expansion post Series A creates high urgency.",
-      bant_breakdown: { budget_score: 24, authority_score: 24, need_score: 23, timeline_score: 23 }
-    },
-    outreach_package: {
-      primary_email: {
-        subject_line_a: `Scaling ${payload.company_name.toLowerCase().endsWith('s') ? payload.company_name + "'" : payload.company_name + "'s"} SDR team, ${payload.contact_name}?`,
-        subject_line_b: `Quick question on ${payload.company_name}'s lead triage`,
-        body_text: `Hi ${payload.contact_name},\n\nCongratulations on ${payload.company_name}'s recent growth phase!\n\nAs you scale sales capacity, many sales leaders find manual BANT triage costs 2-3 qualified deals per week. We built SalesFlow AI to automate research and lead scoring in real-time.\n\nOpen to a 15-minute demo this Thursday?`,
-        personalization_points: ["Referenced Series A milestone", "Addressed SDR scaling bottlenecks"]
-      },
-      linkedin_inmail: `Hi ${payload.contact_name}, congrats on ${payload.company_name}'s growth! We help fast-scaling sales teams automate BANT scoring and cut response times to <2 mins. Worth a quick sync?`
-    },
-    meeting_plan: {
-      meeting_required: true,
-      suggested_duration_minutes: 30,
-      agenda_topics: ["Review current SDR bottlenecks", "Live demo of automated BANT scoring", "Discuss CRM integration ROI"],
-      suggested_slots: [
-        { slot_id: "SLOT-1", start_time: "Tomorrow 2:00 PM IST", platform: "Google Meet" },
-        { slot_id: "SLOT-2", start_time: "Thursday 4:30 PM IST", platform: "Google Meet" }
-      ]
-    },
-    prospect_research: {
-      company_name: payload.company_name,
-      industry: payload.industry,
-      company_size: "50-200 employees",
-      tech_stack: ["Salesforce", "PostgreSQL", "Google Workspace", "Segment", "Slack"],
-      potential_pain_points: ["Slow lead response times (>4 hrs)", "Manual qualification burden on reps"]
-    },
-    crm_record: {
-      lead_id: `LEAD-${payload.company_name.toUpperCase().slice(0,4)}-101`,
-      pipeline_stage: "OUTREACH_PENDING_APPROVAL",
-      assigned_rep: "Vinay Bhardwaj",
-      next_action: "Review AI outreach draft & approve proposal dispatch"
-    },
-    handoff_trace: [
-      { from: "SDROrchestratorAgent", to: "ProspectResearchAgent", summary: "Target context passed" },
-      { from: "ProspectResearchAgent", to: "CompanyIntelligenceAgent", summary: "Research dossier passed" },
-      { from: "CompanyIntelligenceAgent", to: "LeadQualificationAgent", summary: "Firmographics passed for BANT scoring" },
-      { from: "LeadQualificationAgent", to: "EmailWriterAgent", summary: "Lead qualified -> outreach drafted" },
-      { from: "EmailWriterAgent", to: "MeetingCoordinatorAgent", summary: "Outreach passed -> slots calculated" },
-      { from: "MeetingCoordinatorAgent", to: "CRMManagerAgent", summary: "Meeting plan passed -> CRM updated" }
-    ],
-    execution_trace: [
-      { timestamp: "16:20:01", agent: "SDROrchestratorAgent", type: "SWARM_INIT", details: "Swarm initialized in Live Mode" },
-      { timestamp: "16:20:02", agent: "ProspectResearchAgent", type: "TOOL_CALL", details: "WebResearchTool.search_company_news()" },
-      { timestamp: "16:20:03", agent: "CompanyIntelligenceAgent", type: "TOOL_CALL", details: "CompanyIntelligenceTool.run()" },
-      { timestamp: "16:20:04", agent: "LeadQualificationAgent", type: "STRUCTURED_OUTPUT", details: "Validated LeadQualificationOutput (BANT: 94/100)" },
-      { timestamp: "16:20:05", agent: "LeadQualificationAgent", type: "APPROVAL_GATE", details: "HOT Lead Gate Triggered" },
-      { timestamp: "16:20:06", agent: "EmailWriterAgent", type: "TOOL_CALL", details: "EmailTool.format_branded_html()" },
-      { timestamp: "16:20:07", agent: "MeetingCoordinatorAgent", type: "TOOL_CALL", details: "CalendarTool.get_suggested_slots()" },
-      { timestamp: "16:20:08", agent: "CRMManagerAgent", type: "TOOL_CALL", details: "CRMTool.create_or_update_lead()" }
-    ]
-  };
-
-  renderResults(mockData);
 }
 
 async function resolveApproval(decision) {
-  if(approvalDecisionInFlight) return;
+  if (approvalDecisionInFlight) return;
   const requestId = activeSessionData && activeSessionData.crm_record && activeSessionData.crm_record.approval_request_id;
-  if(!requestId) { showErrorBanner('No active approval ticket.'); return; }
+  if (!requestId) { showErrorBanner('No active approval ticket.'); return; }
   approvalDecisionInFlight = true;
-  document.querySelectorAll('#hitl-banner .hitl-actions button').forEach(button => button.disabled = true);
-  const res = await fetch(`/api/approvals/${requestId}/decision`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({decision})});
+  document.querySelectorAll('#hitl-banner .hitl-actions button').forEach(b => b.disabled = true);
+  const res = await fetch(`/api/approvals/${requestId}/decision`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({decision})
+  });
   const result = await res.json();
-  if(!res.ok) { approvalDecisionInFlight = false; showErrorBanner(result.detail || 'Approval action failed.'); return; }
+  if (!res.ok) {
+    approvalDecisionInFlight = false;
+    document.querySelectorAll('#hitl-banner .hitl-actions button').forEach(b => b.disabled = false);
+    showErrorBanner(result.detail || 'Approval action failed.');
+    return;
+  }
   const banner = document.getElementById('hitl-banner');
   const crm = activeSessionData.crm_record || {};
   crm.pipeline_stage = decision === 'APPROVE' ? 'OUTREACH_DISPATCHED' : 'REVISION_REQUIRED';
@@ -1098,8 +1127,8 @@ async function resolveApproval(decision) {
   banner.classList.toggle('approval-rejected', decision === 'REJECT');
   banner.style.display = 'flex';
   banner.querySelector('.hitl-info').innerHTML = decision === 'APPROVE'
-    ? `<h4>✅ Outreach Approved</h4><p>${safe(result.dispatch_status ? result.dispatch_status.status : 'DISPATCH_AUTHORIZED / DEMO_DISPATCH')} · CRM stage: OUTREACH_DISPATCHED · APPROVED</p>`
-    : `<h4>↩ Outreach Rejected</h4><p>External dispatch remains blocked · CRM stage: REVISION_REQUIRED · REJECTED</p>`;
+    ? `<h4>Outreach Approved</h4><p>${safe(result.dispatch_status ? result.dispatch_status.status : 'DISPATCH_AUTHORIZED')} · CRM Stage: OUTREACH_DISPATCHED</p>`
+    : `<h4>Outreach Rejected</h4><p>External dispatch remains blocked · CRM Stage: REVISION_REQUIRED</p>`;
   banner.querySelector('.hitl-actions').innerHTML = '';
   loadCRMTable();
   loadKPIs();
@@ -1108,7 +1137,7 @@ async function resolveApproval(decision) {
 async function sendChat() {
   const input = document.getElementById('chat-in');
   const msg = input.value.trim();
-  if(!msg) return;
+  if (!msg) return;
   input.value = '';
 
   const stream = document.getElementById('chat-stream');
@@ -1122,16 +1151,15 @@ async function sendChat() {
       body: JSON.stringify({message: msg, mode: currentChatMode})
     });
     const data = await res.json();
-
-    if(currentChatMode === 'roleplay') {
+    if (currentChatMode === 'roleplay') {
       stream.innerHTML += `
         <div class="msg-bubble msg-bot">${safe(data.prospect_response || data.response || '')}</div>
-        <div class="coach-tip">💡 <strong>Coach Tip:</strong> ${safe(data.coaching_tip || '')}</div>
+        <div class="coach-tip"><strong>Coach Tip:</strong> ${safe(data.coaching_tip || '')}</div>
       `;
     } else {
       stream.innerHTML += `<div class="msg-bubble msg-bot">${safe(data.response || '')}</div>`;
     }
-    if(data.telemetry) {
+    if (data.telemetry) {
       updateTelemetryBar({
         total_calls: 1,
         total_latency_ms: data.telemetry.latency_ms,
@@ -1139,11 +1167,8 @@ async function sendChat() {
         providers_used: [data.telemetry.provider],
       });
     }
-  } catch(e) {
-    setTimeout(() => {
-      stream.innerHTML += `<div class="msg-bubble msg-bot">Great point! In consultative sales, we acknowledge the objection, reframe the cost of inaction, and ask a low-friction question to advance the conversation.</div>`;
-      stream.scrollTop = stream.scrollHeight;
-    }, 400);
+  } catch (e) {
+    showErrorBanner('Unable to reach SalesAI Coach endpoint.');
   }
   stream.scrollTop = stream.scrollHeight;
 }
@@ -1157,7 +1182,7 @@ async function loadCRMTable() {
   try {
     const res = await fetch('/api/leads');
     const data = await res.json();
-    if(data.leads && data.leads.length > 0) {
+    if (data.leads && data.leads.length > 0) {
       const tbody = document.getElementById('crm-table-body');
       tbody.innerHTML = data.leads.map(l => `
         <tr>
@@ -1167,18 +1192,14 @@ async function loadCRMTable() {
           <td><span class="${Number(l.lead_score) >= 80 ? 'badge-hot' : 'badge-warm'}">${safe(l.lead_score)}/100 (${safe(l.lead_temperature)})</span></td>
           <td>${safe(l.pipeline_stage)}</td>
           <td>${safe(l.deal_size_estimate)}</td>
-          <td><span style="color:${l.approval_status==='APPROVED'?'#34d399':'#fbbf24'};">${safe(l.approval_status)}</span></td>
+          <td><span style="font-weight:600;color:${l.approval_status === 'APPROVED' ? 'var(--g-green)' : 'var(--g-amber)'};">${safe(l.approval_status)}</span></td>
         </tr>
       `).join('');
     }
-  } catch(e) {
-    // Ignore if backend offline
-  }
+  } catch (e) {}
 }
 
-// Initial load
 loadCRMTable();
 </script>
-
 </body>
 </html>
