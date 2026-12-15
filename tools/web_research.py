@@ -8,6 +8,7 @@ import re
 import urllib.parse
 from typing import Dict, Any, List
 import requests
+from core.security import validate_public_http_url
 
 
 class WebResearchTool:
@@ -59,8 +60,10 @@ class WebResearchTool:
         return signals
 
     def extract_website_metadata(self, website_url: str) -> Dict[str, Any]:
-        """Inspects target website to detect domain health and meta description."""
-        if not website_url.startswith("http"):
+        """Inspects target website safely (SSRF-guarded) to detect domain health and metadata."""
+        if not website_url:
+            return {"url": "", "status": "UNREACHABLE", "title": "", "description": ""}
+        if not website_url.startswith(("http://", "https://")):
             website_url = "https://" + website_url
 
         info = {
@@ -71,21 +74,37 @@ class WebResearchTool:
         }
 
         try:
-            res = self.session.get(website_url, timeout=4)
+            current_url = validate_public_http_url(website_url)
+            res = None
+            for _ in range(4):
+                res = self.session.get(current_url, timeout=4, allow_redirects=False)
+                if res.is_redirect or res.status_code in (301, 302, 303, 307, 308):
+                    loc = res.headers.get("Location", "")
+                    if not loc:
+                        break
+                    current_url = validate_public_http_url(urllib.parse.urljoin(current_url, loc))
+                    continue
+                break
+
+            if res is None:
+                return info
+
+            info["url"] = current_url
             info["status"] = f"ONLINE ({res.status_code})"
             if res.status_code == 200:
-                html = res.text
-                # Extract title
-                m_title = re.search(r'<title>(.*?)</title>', html, re.IGNORECASE)
+                html = res.text[:20000]
+                m_title = re.search(r'<title[^>]*>(.*?)</title>', html, re.IGNORECASE | re.DOTALL)
                 if m_title:
                     info["title"] = m_title.group(1).strip()
-                
-                # Extract meta description
+
                 m_desc = re.search(r'<meta\s+name=["\']description["\']\s+content=["\'](.*?)["\']', html, re.IGNORECASE)
                 if m_desc:
                     info["description"] = m_desc.group(1).strip()
+        except ValueError as exc:
+            info["status"] = "BLOCKED_UNSAFE_URL"
+            info["error"] = str(exc)
         except Exception:
-            info["status"] = "SIMULATED_DOMAIN_LOOKUP"
+            info["status"] = "UNREACHABLE"
 
         return info
 

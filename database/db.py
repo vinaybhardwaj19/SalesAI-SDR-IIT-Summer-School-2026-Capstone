@@ -5,22 +5,33 @@ SQLite Persistent Relational Database Layer for SalesAI SDR
 import os
 import json
 import sqlite3
+import threading
+import uuid
 from datetime import datetime
 from typing import List, Dict, Any, Optional
 
-DEFAULT_DB_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "salesai.db")
+DEFAULT_DB_PATH = os.environ.get("SALESAI_DB_PATH") or os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "salesai.db"
+)
 
 
 class DatabaseManager:
     """Manages persistent SQLite operations for leads, research, meetings, and audit trails."""
 
     def __init__(self, db_path: str = DEFAULT_DB_PATH):
-        self.db_path = db_path
+        self.db_path = db_path or DEFAULT_DB_PATH
+        parent = os.path.dirname(os.path.abspath(self.db_path))
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        self._lock = threading.RLock()
         self._init_db()
 
     def _get_connection(self) -> sqlite3.Connection:
-        conn = sqlite3.connect(self.db_path)
+        conn = sqlite3.connect(self.db_path, timeout=30.0, check_same_thread=False)
         conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA journal_mode=WAL;")
+        conn.execute("PRAGMA synchronous=NORMAL;")
+        conn.execute("PRAGMA foreign_keys=ON;")
         return conn
 
     def _init_db(self):
@@ -191,17 +202,26 @@ class DatabaseManager:
             conn.commit()
         return prospect_id
 
+    def _ensure_prospect_stub(self, cursor: sqlite3.Cursor, prospect_id: str, fallback_company: str = "Enterprise Prospect") -> None:
+        if prospect_id:
+            cursor.execute(
+                "INSERT OR IGNORE INTO prospects (id, company_name) VALUES (?, ?)",
+                (prospect_id, fallback_company),
+            )
+
     def save_qualification(self, data: Dict[str, Any]) -> str:
-        qual_id = data.get("id") or f"QUAL-{int(datetime.now().timestamp())}"
-        with self._get_connection() as conn:
+        qual_id = data.get("id") or f"QUAL-{int(datetime.now().timestamp())}-{uuid.uuid4().hex[:6]}"
+        prospect_id = data.get("prospect_id", "")
+        with self._lock, self._get_connection() as conn:
             cursor = conn.cursor()
+            self._ensure_prospect_stub(cursor, prospect_id)
             cursor.execute("""
             INSERT OR REPLACE INTO qualifications
             (id, prospect_id, lead_score, classification, company_fit_score, buying_intent_score, deal_probability_pct, estimated_deal_size, budget_signal, timeline, bant_json, reasoning_summary, recommended_action, requires_human_approval)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 qual_id,
-                data.get("prospect_id", ""),
+                prospect_id,
                 data.get("lead_score", 0),
                 str(data.get("classification", "WARM")),
                 data.get("company_fit_score", 0),
@@ -219,16 +239,18 @@ class DatabaseManager:
         return qual_id
 
     def save_outreach_email(self, data: Dict[str, Any]) -> str:
-        email_id = data.get("id") or f"EMAIL-{int(datetime.now().timestamp())}"
-        with self._get_connection() as conn:
+        email_id = data.get("id") or f"EMAIL-{int(datetime.now().timestamp())}-{uuid.uuid4().hex[:6]}"
+        prospect_id = data.get("prospect_id", "")
+        with self._lock, self._get_connection() as conn:
             cursor = conn.cursor()
+            self._ensure_prospect_stub(cursor, prospect_id)
             cursor.execute("""
             INSERT OR REPLACE INTO outreach_emails
             (id, prospect_id, subject_a, subject_b, recipient_email, body_text, body_html, call_to_action, touch_type, approval_status)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 email_id,
-                data.get("prospect_id", ""),
+                prospect_id,
                 data.get("subject_line_a", ""),
                 data.get("subject_line_b", ""),
                 data.get("recipient_email", ""),
@@ -242,16 +264,18 @@ class DatabaseManager:
         return email_id
 
     def save_meeting(self, data: Dict[str, Any]) -> str:
-        meeting_id = data.get("id") or f"MEET-{int(datetime.now().timestamp())}"
-        with self._get_connection() as conn:
+        meeting_id = data.get("id") or f"MEET-{int(datetime.now().timestamp())}-{uuid.uuid4().hex[:6]}"
+        prospect_id = data.get("prospect_id", "")
+        with self._lock, self._get_connection() as conn:
             cursor = conn.cursor()
+            self._ensure_prospect_stub(cursor, prospect_id)
             cursor.execute("""
             INSERT OR REPLACE INTO meetings
             (id, prospect_id, title, scheduled_start, scheduled_end, duration_minutes, platform, meeting_link, status, agenda_topics_json)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 meeting_id,
-                data.get("prospect_id", ""),
+                prospect_id,
                 data.get("title", "Discovery Call"),
                 data.get("scheduled_start"),
                 data.get("scheduled_end"),
@@ -294,8 +318,8 @@ class DatabaseManager:
         return lead_id
 
     def log_audit(self, agent_name: str, action_type: str, status: str, details: str, lead_id: Optional[str] = None, metadata: Optional[Dict] = None):
-        log_id = f"LOG-{int(datetime.now().timestamp())}"
-        with self._get_connection() as conn:
+        log_id = f"LOG-{int(datetime.now().timestamp())}-{uuid.uuid4().hex[:6]}"
+        with self._lock, self._get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute("""
             INSERT INTO audit_logs (log_id, lead_id, agent_name, action_type, status, details, metadata_json)

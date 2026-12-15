@@ -4,7 +4,9 @@ Email Generation & Dispatch Tool (with Human-in-the-Loop Approval Gate)
 Prepares outbound sales emails and enforces human approval before live sending.
 """
 
+import html
 import os
+import re
 import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
@@ -23,8 +25,15 @@ class EmailTool:
         self.outbox_sandbox = []
 
     def format_branded_html(self, body_text: str, prospect_name: str, sender_name: str = "Vinay Bhardwaj") -> str:
-        """Wraps plain text in clean, responsive HTML email styling."""
-        paragraphs = "".join([f"<p style='margin-bottom: 14px;'>{p}</p>" for p in body_text.split("\n\n") if p.strip()])
+        """Wraps plain text safely in clean, responsive HTML email styling."""
+        paragraphs = "".join(
+            [
+                f"<p style='margin-bottom: 14px;'>{html.escape(p.strip()).replace(chr(10), '<br>')}</p>"
+                for p in (body_text or "").split("\n\n")
+                if p.strip()
+            ]
+        )
+        safe_sender = html.escape(sender_name or "Vinay Bhardwaj")
         return f"""
 <!DOCTYPE html>
 <html>
@@ -43,9 +52,8 @@ class EmailTool:
     <div class="email-header">SalesAI Outreach · Confidential B2B Proposal</div>
     {paragraphs}
     <div class="email-footer">
-      <strong>{sender_name}</strong><br>
-      Sales Development Representative | SalesFlow AI<br>
-      <a href="https://salesflow.ai" style="color: #4f46e5;">salesflow.ai</a> · Schedule: <a href="https://calendly.com/vinay-salesflow" style="color: #4f46e5;">calendly.com/vinay</a>
+      <strong>{safe_sender}</strong><br>
+      Sales Development Representative | SalesFlow AI
     </div>
   </div>
 </body>
@@ -65,9 +73,9 @@ class EmailTool:
         if self.smtp_user and self.smtp_password and self.smtp_host:
             try:
                 msg = MIMEMultipart("alternative")
-                msg["Subject"] = subject
-                msg["From"] = f"Vinay Bhardwaj <{self.smtp_user}>"
-                msg["To"] = to_email
+                msg["Subject"] = re.sub(r"[\r\n\x00]+", " ", str(subject or "")).strip()
+                msg["From"] = f"Vinay Bhardwaj <{re.sub(r'[\r\n\x00]+', '', self.smtp_user)}>"
+                msg["To"] = re.sub(r"[\r\n\x00]+", "", str(to_email or "")).strip()
                 msg.attach(MIMEText(body_text, "plain"))
                 if body_html:
                     msg.attach(MIMEText(body_html, "html"))

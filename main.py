@@ -219,14 +219,17 @@ def run_cli_interactive():
 def run_web_server(port: int = 8000):
     """Launches FastAPI web application with live dashboard."""
     import uvicorn
-    url = f"http://127.0.0.1:{port}"
+    host = os.environ.get("HOST", "127.0.0.1")
+    effective_port = int(os.environ.get("PORT", str(port)))
+    url = f"http://{host}:{effective_port}"
     print("\n" + "═"*70)
     print(f"  🚀 SalesAI SDR — Web Dashboard Online")
-    print(f"  🌐 Local Access: {url}")
+    print(f"  🌐 Access: {url}")
     print(f"  📚 REST API Docs: {url}/docs")
     print("═"*70 + "\n")
-    webbrowser.open(url)
-    uvicorn.run("api.routes:app", host="127.0.0.1", port=port, log_level="info")
+    if not os.environ.get("HEADLESS") and host in ("127.0.0.1", "localhost"):
+        webbrowser.open(url)
+    uvicorn.run("api.routes:app", host=host, port=effective_port, log_level="info")
 
 
 def run_tests():

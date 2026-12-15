@@ -537,6 +537,10 @@
           </div>
         </div>
 
+        <div id="telemetry-bar" style="font-size:0.75rem;margin-bottom:0.75rem;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:rgba(99,102,241,0.06);color:var(--text-muted);display:flex;gap:14px;flex-wrap:wrap;">
+          <span><strong>Telemetry:</strong> Ready</span>
+        </div>
+
         <div style="font-size:0.8rem;margin-bottom:1rem;color:var(--text-muted);" id="b-reason">
           <strong>Executive Assessment:</strong> Exceptional fit with our AI Sales automation platform; recent funding provides dedicated budget and team expansion creates acute urgency.
         </div>
@@ -625,19 +629,57 @@ CRM master state machine and timestamped handoff audit trail will appear here...
 let currentChatMode = 'chat';
 let activeSessionData = null;
 let approvalDecisionInFlight = false;
+window.__SALESAI_API_KEY = '';
+
+function safe(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+(function installApiAuthFetch() {
+  const nativeFetch = window.fetch.bind(window);
+  window.fetch = async function wrappedFetch(input, init = {}) {
+    const opts = Object.assign({}, init);
+    const headers = new Headers(opts.headers || {});
+    if (window.__SALESAI_API_KEY && !headers.has('X-API-Key')) {
+      headers.set('X-API-Key', window.__SALESAI_API_KEY);
+    }
+    opts.headers = headers;
+    let res = await nativeFetch(input, opts);
+    if (res.status === 401) {
+      const entered = window.prompt('Enter SALESAI_API_KEY to authorize API access:');
+      if (entered && entered.trim()) {
+        window.__SALESAI_API_KEY = entered.trim();
+        const retryHeaders = new Headers(opts.headers || {});
+        retryHeaders.set('X-API-Key', window.__SALESAI_API_KEY);
+        opts.headers = retryHeaders;
+        res = await nativeFetch(input, opts);
+      }
+    }
+    return res;
+  };
+})();
 
 async function checkSystemStatus() {
   try {
     const res = await fetch('/api/status');
     const data = await res.json();
     if(data.ai_provider) {
+      const failoverTag = data.router && data.router.groq_configured ? ' · Groq Failover Ready' : '';
       if(data.execution_mode === "LIVE_AGENT_EXECUTION") {
-        const providerLabel = data.ai_provider === 'Gemini' ? 'Gemini 2.5 Flash' : `${data.ai_provider} · ${data.model}`;
-        document.getElementById('provider-pill').innerText = `AI Provider · ${providerLabel} · Live · Workspace`;
+        const providerLabel = data.ai_provider === 'Gemini' ? `Gemini (${data.model})` : `${data.ai_provider} · ${data.model}`;
+        document.getElementById('provider-pill').innerText = `AI Provider · ${providerLabel} · Live${failoverTag}`;
         document.getElementById('model-tag').innerText = `${data.ai_provider} (${data.model})`;
       } else {
-        document.getElementById('provider-pill').innerText = `AI Provider · ${data.ai_provider} · Demo fallback · Workspace`;
+        document.getElementById('provider-pill').innerText = `AI Provider · ${data.ai_provider} · Demo fallback`;
         document.getElementById('model-tag').innerText = `Execution: DEMO FALLBACK MODE`;
+      }
+      if(data.last_telemetry && data.last_telemetry.latency_ms) {
+        updateTelemetryBar({
+          total_calls: 1,
+          total_latency_ms: data.last_telemetry.latency_ms,
+          total_tokens_estimate: data.last_telemetry.tokens_estimate,
+          providers_used: [data.last_telemetry.provider],
+        });
       }
     }
   } catch(e) {
@@ -645,6 +687,34 @@ async function checkSystemStatus() {
   }
 }
 checkSystemStatus();
+
+function updateTelemetryBar(tel) {
+  const bar = document.getElementById('telemetry-bar');
+  if (!bar || !tel) return;
+  const providers = Array.isArray(tel.providers_used) && tel.providers_used.length
+    ? tel.providers_used.join(' → ')
+    : 'LocalEngine';
+  bar.innerHTML = `
+    <span><strong>Calls:</strong> ${safe(tel.total_calls ?? 0)}</span>
+    <span><strong>Latency:</strong> ${safe(tel.total_latency_ms ?? 0)} ms</span>
+    <span><strong>Est. Tokens:</strong> ${safe(tel.total_tokens_estimate ?? 0)}</span>
+    <span><strong>Providers:</strong> ${safe(providers)}</span>
+  `;
+}
+
+function renderTraceItemHtml(t) {
+  const typeStr = String(t.type || 'EVENT');
+  let bclass = 'tb-handoff';
+  if(typeStr.includes('TOOL')) bclass = 'tb-tool';
+  if(typeStr.includes('STRUCTURED')) bclass = 'tb-schema';
+  if(typeStr.includes('APPROVAL')) bclass = 'tb-gate';
+  return `
+    <div class="trace-item">
+      <span class="trace-badge ${bclass}">${safe(typeStr)}</span>
+      <div><strong>[${safe(t.agent)}]</strong> ${safe(t.details)} <span style="color:var(--text-dim);font-size:0.68rem;">(${safe(t.timestamp)})</span></div>
+    </div>
+  `;
+}
 
 async function loadKPIs() {
   try {
@@ -717,7 +787,7 @@ function setChatMode(mode) {
 async function executeSwarm() {
   const btn = document.getElementById('btn-run');
   btn.disabled = true;
-  btn.innerHTML = '<span class="spinner"></span> Swarm Executing (6 Agents)...';
+  btn.innerHTML = '<span class="spinner"></span> Swarm Streaming (SSE)...';
 
   const payload = {
     company_name: document.getElementById('in-company').value,
@@ -731,37 +801,89 @@ async function executeSwarm() {
   for(let i=1; i<=6; i++) {
     document.getElementById(`pnode-${i}`).className = 'pipeline-node active';
   }
+  const traceContainer = document.getElementById('trace-container');
+  if (traceContainer) traceContainer.innerHTML = '';
 
   try {
-    const res = await fetch('/api/run-pipeline', {
+    const res = await fetch('/api/run-pipeline/stream', {
       method: 'POST',
-      headers: {'Content-Type': 'application/json'},
+      headers: {'Content-Type': 'application/json', 'Accept': 'text/event-stream'},
       body: JSON.stringify(payload)
     });
-    const result = await res.json();
 
-    if(result.success) {
-      activeSessionData = result.data;
-      renderResults(result.data);
-      for(let i=1; i<=6; i++) {
-        document.getElementById(`pnode-${i}`).className = 'pipeline-node done';
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      alert('Pipeline execution error: ' + (errData.detail || `HTTP ${res.status}`));
+      return;
+    }
+
+    if (res.body && res.body.getReader) {
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let completedReport = null;
+
+      while (true) {
+        const {done, value} = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, {stream: true});
+        const frames = buffer.split('\n\n');
+        buffer = frames.pop() || '';
+        for (const frame of frames) {
+          let evName = 'trace';
+          let dataStr = '';
+          for (const line of frame.split('\n')) {
+            if (line.startsWith('event:')) evName = line.slice(6).trim();
+            else if (line.startsWith('data:')) dataStr += line.slice(5).trim();
+          }
+          if (!dataStr) continue;
+          const parsed = JSON.parse(dataStr);
+          if (evName === 'trace' && traceContainer) {
+            traceContainer.innerHTML += renderTraceItemHtml(parsed);
+          } else if (evName === 'complete') {
+            completedReport = parsed;
+          } else if (evName === 'error') {
+            alert('Pipeline stream error: ' + (parsed.message || 'Unknown error'));
+          }
+        }
       }
-      loadCRMTable();
-      loadKPIs();
+
+      if (completedReport) {
+        activeSessionData = completedReport;
+        renderResults(completedReport);
+        for(let i=1; i<=6; i++) {
+          document.getElementById(`pnode-${i}`).className = 'pipeline-node done';
+        }
+        loadCRMTable();
+        loadKPIs();
+      }
     } else {
-      alert('Pipeline execution error: ' + result.detail);
+      const syncRes = await fetch('/api/run-pipeline', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      const result = await syncRes.json();
+      if(result.success) {
+        activeSessionData = result.data;
+        renderResults(result.data);
+        for(let i=1; i<=6; i++) {
+          document.getElementById(`pnode-${i}`).className = 'pipeline-node done';
+        }
+        loadCRMTable();
+        loadKPIs();
+      } else {
+        alert('Pipeline execution error: ' + (result.detail || 'Unknown error'));
+      }
     }
   } catch(err) {
     alert('Pipeline execution unavailable. Start the backend and retry.');
   } finally {
     btn.disabled = false;
-  btn.innerHTML = '<span>Run AI Analysis</span>';
+    btn.innerHTML = '<span>Run AI Analysis</span>';
   }
 }
 
-function safe(value) {
-  return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
 function renderQualification(q) {
   const rows = [['Budget',q.budget_score],['Authority',q.authority_score],['Need',q.need_score],['Timeline',q.timeline_score]];
   return `<div class="summary-grid">${rows.map(x => `<div class="summary-item"><span>${x[0]}</span><strong>${safe(x[1] ?? '—')}</strong></div>`).join('')}</div><p class="evidence"><strong>Assessment:</strong> ${safe(q.reasoning_summary || 'No concise assessment returned.')}</p>`;
@@ -791,24 +913,14 @@ function renderResults(data) {
   document.getElementById('b-prob').innerText = `${q.deal_probability_pct || 85}%`;
   document.getElementById('b-temp').innerText = q.classification || 'HOT';
   document.getElementById('b-size').innerText = q.estimated_deal_size || '$24K-$48K';
-  document.getElementById('b-reason').innerHTML = `<strong>Executive Assessment:</strong> ${q.reasoning_summary || 'Qualified lead.'}`;
+  document.getElementById('b-reason').innerHTML = `<strong>Executive Assessment:</strong> ${safe(q.reasoning_summary || 'Qualified lead.')}`;
+  if (data.llm_telemetry) updateTelemetryBar(data.llm_telemetry);
   document.getElementById('out-qual').innerHTML = renderQualification(q);
 
   // Execution Trace Tab
   if(traces.length > 0) {
     const tc = document.getElementById('trace-container');
-    tc.innerHTML = traces.map(t => {
-      let bclass = 'tb-handoff';
-      if(t.type.includes('TOOL')) bclass = 'tb-tool';
-      if(t.type.includes('STRUCTURED')) bclass = 'tb-schema';
-      if(t.type.includes('APPROVAL')) bclass = 'tb-gate';
-      return `
-        <div class="trace-item">
-          <span class="trace-badge ${bclass}">${t.type}</span>
-          <div><strong>[${t.agent}]</strong> ${t.details} <span style="color:var(--text-dim);font-size:0.68rem;">(${t.timestamp})</span></div>
-        </div>
-      `;
-    }).join('');
+    tc.innerHTML = traces.map(renderTraceItemHtml).join('');
   }
 
   // Outreach Tab
@@ -929,7 +1041,7 @@ async function resolveApproval(decision) {
   banner.classList.toggle('approval-rejected', decision === 'REJECT');
   banner.style.display = 'flex';
   banner.querySelector('.hitl-info').innerHTML = decision === 'APPROVE'
-    ? `<h4>✅ Outreach Approved</h4><p>${result.dispatch_status ? result.dispatch_status.status : 'DISPATCH_AUTHORIZED / DEMO_DISPATCH'} · CRM stage: OUTREACH_DISPATCHED · APPROVED</p>`
+    ? `<h4>✅ Outreach Approved</h4><p>${safe(result.dispatch_status ? result.dispatch_status.status : 'DISPATCH_AUTHORIZED / DEMO_DISPATCH')} · CRM stage: OUTREACH_DISPATCHED · APPROVED</p>`
     : `<h4>↩ Outreach Rejected</h4><p>External dispatch remains blocked · CRM stage: REVISION_REQUIRED · REJECTED</p>`;
   banner.querySelector('.hitl-actions').innerHTML = '';
   loadCRMTable();
@@ -943,7 +1055,7 @@ async function sendChat() {
   input.value = '';
 
   const stream = document.getElementById('chat-stream');
-  stream.innerHTML += `<div class="msg-bubble msg-user">${msg}</div>`;
+  stream.innerHTML += `<div class="msg-bubble msg-user">${safe(msg)}</div>`;
   stream.scrollTop = stream.scrollHeight;
 
   try {
@@ -956,11 +1068,19 @@ async function sendChat() {
 
     if(currentChatMode === 'roleplay') {
       stream.innerHTML += `
-        <div class="msg-bubble msg-bot">${data.prospect_response}</div>
-        <div class="coach-tip">💡 <strong>Coach Tip:</strong> ${data.coaching_tip}</div>
+        <div class="msg-bubble msg-bot">${safe(data.prospect_response || data.response || '')}</div>
+        <div class="coach-tip">💡 <strong>Coach Tip:</strong> ${safe(data.coaching_tip || '')}</div>
       `;
     } else {
-      stream.innerHTML += `<div class="msg-bubble msg-bot">${data.response}</div>`;
+      stream.innerHTML += `<div class="msg-bubble msg-bot">${safe(data.response || '')}</div>`;
+    }
+    if(data.telemetry) {
+      updateTelemetryBar({
+        total_calls: 1,
+        total_latency_ms: data.telemetry.latency_ms,
+        total_tokens_estimate: data.telemetry.tokens_estimate,
+        providers_used: [data.telemetry.provider],
+      });
     }
   } catch(e) {
     setTimeout(() => {
@@ -984,13 +1104,13 @@ async function loadCRMTable() {
       const tbody = document.getElementById('crm-table-body');
       tbody.innerHTML = data.leads.map(l => `
         <tr>
-          <td><code>${l.lead_id}</code></td>
-          <td><strong>${l.company_name}</strong></td>
-          <td>${l.contact_name} (${l.contact_role})</td>
-          <td><span class="${l.lead_score >= 80 ? 'badge-hot' : 'badge-warm'}">${l.lead_score}/100 (${l.lead_temperature})</span></td>
-          <td>${l.pipeline_stage}</td>
-          <td>${l.deal_size_estimate}</td>
-          <td><span style="color:${l.approval_status==='APPROVED'?'#34d399':'#fbbf24'};">${l.approval_status}</span></td>
+          <td><code>${safe(l.lead_id)}</code></td>
+          <td><strong>${safe(l.company_name)}</strong></td>
+          <td>${safe(l.contact_name)} (${safe(l.contact_role)})</td>
+          <td><span class="${Number(l.lead_score) >= 80 ? 'badge-hot' : 'badge-warm'}">${safe(l.lead_score)}/100 (${safe(l.lead_temperature)})</span></td>
+          <td>${safe(l.pipeline_stage)}</td>
+          <td>${safe(l.deal_size_estimate)}</td>
+          <td><span style="color:${l.approval_status==='APPROVED'?'#34d399':'#fbbf24'};">${safe(l.approval_status)}</span></td>
         </tr>
       `).join('');
     }

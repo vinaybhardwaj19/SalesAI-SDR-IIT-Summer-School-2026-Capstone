@@ -11,8 +11,11 @@ import json
 import re
 import time
 import inspect
+import threading
+import contextvars
 from typing import Dict, Any, Optional, List, Callable, Type, Tuple, Union
 from pydantic import BaseModel, ValidationError
+from core.llm_router import get_router_status, route_llm_call
 from database.db import get_db
 
 # Load .env file if present in workspace root or project dir
@@ -39,122 +42,144 @@ def _load_env_file():
 _load_env_file()
 
 # ==============================================================================
-# 1. PROVIDER & API KEY CONFIGURATION (Truthful & Honest Reporting)
+# 1. PROVIDER & API KEY CONFIGURATION (Delegated to core.llm_router)
 # ==============================================================================
+
+_TELEMETRY_LOCK = threading.Lock()
+_LAST_LLM_TELEMETRY: Dict[str, Any] = {
+    "provider": "LocalEngine",
+    "model": "Deterministic-SDR-v1",
+    "execution_mode": "DEMO_FALLBACK_MODE",
+    "latency_ms": 0,
+    "tokens_estimate": 0,
+    "fallback_chain": [],
+}
+_TELEMETRY_SINK: contextvars.ContextVar[Optional[List[Dict[str, Any]]]] = contextvars.ContextVar(
+    "_telemetry_sink", default=None
+)
+
+
+def begin_telemetry_capture() -> contextvars.Token:
+    """Start capturing per-call LLM telemetry in the active context."""
+    return _TELEMETRY_SINK.set([])
+
+
+def consume_telemetry_capture(token: Optional[contextvars.Token] = None) -> Dict[str, Any]:
+    """Return aggregated LLM telemetry captured since begin_telemetry_capture."""
+    with _TELEMETRY_LOCK:
+        calls: List[Dict[str, Any]] = list(_TELEMETRY_SINK.get() or [])
+    if token is not None:
+        _TELEMETRY_SINK.reset(token)
+    else:
+        _TELEMETRY_SINK.set(None)
+    total_latency = sum(int(c.get("latency_ms", 0)) for c in calls)
+    total_tokens = sum(int(c.get("tokens_estimate", 0)) for c in calls)
+    providers = list(dict.fromkeys(c.get("provider", "LocalEngine") for c in calls))
+    return {
+        "total_calls": len(calls),
+        "total_latency_ms": total_latency,
+        "total_tokens_estimate": total_tokens,
+        "providers_used": providers,
+        "calls": calls,
+    }
+
+
+def get_last_llm_telemetry() -> Dict[str, Any]:
+    with _TELEMETRY_LOCK:
+        return dict(_LAST_LLM_TELEMETRY)
+
+
+def _is_usable_key(val: str) -> bool:
+    v = (val or "").strip()
+    return len(v) > 20 and not v.lower().startswith("your_")
+
+
+def _normalize_provider_label(raw_provider: str) -> str:
+    p = (raw_provider or "").strip().lower()
+    if p == "gemini":
+        return "Gemini"
+    if p == "groq":
+        return "Groq"
+    return "LocalEngine"
+
 
 def get_active_llm_config() -> Tuple[str, str, str, str]:
     """
-    Evaluates configured API keys and returns:
+    Evaluate configured API keys via core.llm_router and return:
     (ProviderName, ModelName, ExecutionMode: 'LIVE_AGENT_EXECUTION' | 'DEMO_FALLBACK_MODE', Reason)
-    
-    Honesty Rule: NEVER pretend a call used OpenAI if Groq, Gemini, or Local was used.
     """
-    explicit_provider = os.environ.get("MODEL_PROVIDER", "").strip().lower()
-    openai_key = os.environ.get("OPENAI_API_KEY", "").strip()
-    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    groq_key = os.environ.get("GROQ_API_KEY", "").strip()
+    status = get_router_status()
+    explicit_provider = status.get("primary_provider", "gemini")
+    gemini_ok = _is_usable_key(os.environ.get("GEMINI_API_KEY", ""))
+    groq_ok = _is_usable_key(os.environ.get("GROQ_API_KEY", ""))
+    models = status.get("models", {})
 
-    # 1. Explicit Gemini
-    if explicit_provider == "gemini" and len(gemini_key) > 20 and not gemini_key.startswith("your_"):
-        return "Gemini", "gemini-2.5-flash", "LIVE_AGENT_EXECUTION", "Live Google Gemini 2.5 Flash engine active"
+    if explicit_provider == "local":
+        return "LocalEngine", "Deterministic-SDR-v1", "DEMO_FALLBACK_MODE", "Local deterministic engine mode enabled"
 
-    # 2. Explicit Groq
-    if explicit_provider == "groq" and groq_key:
-        return "Groq", "llama-3.1-70b-versatile", "LIVE_AGENT_EXECUTION", "Live Groq LLaMA-3.1-70b engine active"
+    if explicit_provider == "groq":
+        if groq_ok:
+            m = models.get("groq_standard", "llama-3.3-70b-versatile")
+            return "Groq", m, "LIVE_AGENT_EXECUTION", f"Live Groq {m} engine active (Gemini failover ready)"
+        if gemini_ok:
+            m = models.get("gemini_standard", "gemini-2.5-flash")
+            return "Gemini", m, "LIVE_AGENT_EXECUTION", f"Live Google Gemini {m} failover engine active"
+    else:
+        if gemini_ok:
+            m = models.get("gemini_standard", "gemini-2.5-flash")
+            return "Gemini", m, "LIVE_AGENT_EXECUTION", f"Live Google Gemini {m} engine active (Groq failover ready)"
+        if groq_ok:
+            m = models.get("groq_standard", "llama-3.3-70b-versatile")
+            return "Groq", m, "LIVE_AGENT_EXECUTION", f"Live Groq {m} failover engine active"
 
-    # 3. Explicit OpenAI (if valid key and not quota exhausted)
-    if explicit_provider == "openai" and openai_key and len(openai_key) > 20 and not openai_key.startswith("your_"):
-        return "OpenAI", "gpt-4o-mini", "LIVE_AGENT_EXECUTION", "Live OpenAI GPT-4o-mini engine active"
-
-    # Default fallback to available Gemini
-    if gemini_key and len(gemini_key) > 20:
-        return "Gemini", "gemini-2.5-flash", "LIVE_AGENT_EXECUTION", "Live Google Gemini 2.5 Flash engine active"
-
-    # Fallback to available Groq
-    if groq_key and len(groq_key) > 20:
-        return "Groq", "llama-3.1-70b-versatile", "LIVE_AGENT_EXECUTION", "Live Groq LLaMA-3.1-70b engine active"
-
-    # Safe Local Development Fallback
-    return "LocalEngine", "Deterministic-SDR-v1", "DEMO_FALLBACK_MODE", "External LLM quota exhausted or keys offline; local deterministic engine active"
+    return "LocalEngine", "Deterministic-SDR-v1", "DEMO_FALLBACK_MODE", "External LLM keys offline; local deterministic engine active"
 
 
-def call_llm(prompt: str, system_prompt: str = "", temperature: float = 0.2) -> Tuple[str, str, str, str]:
+def call_llm(
+    prompt: str,
+    system_prompt: str = "",
+    temperature: float = 0.2,
+    json_mode: bool = False,
+    tier: str = "standard",
+) -> Tuple[str, str, str, str]:
     """
-    Universal LLM execution returning: (raw_response_text, provider_name, model_name, execution_mode)
-    Prioritizes configured provider -> failover -> local synthesis with honest labeling.
+    Universal LLM execution via core.llm_router returning:
+    (raw_response_text, provider_name, model_name, execution_mode)
     """
-    provider, model, mode, reason = get_active_llm_config()
+    result = route_llm_call(
+        prompt=prompt,
+        system_prompt=system_prompt,
+        temperature=temperature,
+        json_mode=json_mode,
+        tier=tier,
+    )
+    provider_label = _normalize_provider_label(result.provider)
+    exec_mode = "DEMO_FALLBACK_MODE" if provider_label == "LocalEngine" else "LIVE_AGENT_EXECUTION"
 
-    # 1. Gemini Execution (Primary supported alternative)
-    if provider == "Gemini":
-        try:
-            from google import genai
-            from google.genai import types
-            gemini_key = os.environ.get("GEMINI_API_KEY", "")
-            if not gemini_key:
-                raise RuntimeError("GEMINI_API_KEY is not configured")
-            client = genai.Client(api_key=gemini_key)
-            full_prompt = f"{system_prompt}\n\n{prompt}" if system_prompt else prompt
-            resp = client.models.generate_content(
-                model="gemini-2.5-flash",
-                contents=full_prompt,
-                config=types.GenerateContentConfig(temperature=temperature)
-            )
-            return resp.text, "Gemini", "gemini-2.5-flash", "LIVE_AGENT_EXECUTION"
-        except Exception as e:
-            # Fallback to Groq on Gemini failure
-            provider = "Groq"
+    telemetry = {
+        "provider": provider_label,
+        "model": result.model,
+        "execution_mode": exec_mode,
+        "latency_ms": result.latency_ms,
+        "tokens_estimate": result.tokens_estimate,
+        "fallback_chain": list(result.fallback_chain),
+    }
+    with _TELEMETRY_LOCK:
+        _LAST_LLM_TELEMETRY.clear()
+        _LAST_LLM_TELEMETRY.update(telemetry)
+        active_calls = _TELEMETRY_SINK.get()
+        if isinstance(active_calls, list):
+            active_calls.append(telemetry)
 
-    # 2. Groq Execution
-    if provider == "Groq":
-        try:
-            from groq import Groq
-            groq_key = os.environ.get("GROQ_API_KEY", "")
-            if not groq_key:
-                raise RuntimeError("GROQ_API_KEY is not configured")
-            client = Groq(api_key=groq_key)
-            messages = []
-            if system_prompt:
-                messages.append({"role": "system", "content": system_prompt})
-            messages.append({"role": "user", "content": prompt})
+    if provider_label == "LocalEngine":
+        fallback_text = json.dumps({
+            "status": "LOCAL_SYNTHESIS_SUCCESS",
+            "notice": "[DEMO FALLBACK MODE] Generated using local rule-based synthesis engine.",
+            "timestamp": time.time(),
+        })
+        return fallback_text, "LocalEngine", "Deterministic-SDR-v1", "DEMO_FALLBACK_MODE"
 
-            resp = client.chat.completions.create(
-                model="llama-3.1-70b-versatile",
-                messages=messages,
-                temperature=temperature,
-                max_tokens=2500
-            )
-            return resp.choices[0].message.content, "Groq", "llama-3.1-70b-versatile", "LIVE_AGENT_EXECUTION"
-        except Exception:
-            pass
-
-    # 3. OpenAI Execution (if configured and quota available)
-    if provider == "OpenAI":
-        try:
-            from openai import OpenAI
-            client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
-            messages = []
-            if system_prompt:
-                messages.append({"role": "system", "content": system_prompt})
-            messages.append({"role": "user", "content": prompt})
-
-            resp = client.chat.completions.create(
-                model=model,
-                messages=messages,
-                temperature=temperature,
-                max_tokens=2500
-            )
-            return resp.choices[0].message.content, "OpenAI", model, "LIVE_AGENT_EXECUTION"
-        except Exception:
-            pass
-
-    # 4. Deterministic Local Fallback (Honest labeling)
-    fallback_text = json.dumps({
-        "status": "LOCAL_SYNTHESIS_SUCCESS",
-        "notice": "[DEMO FALLBACK MODE] Generated using local rule-based synthesis engine.",
-        "timestamp": time.time()
-    })
-    return fallback_text, "LocalEngine", "Deterministic-SDR-v1", "DEMO_FALLBACK_MODE"
+    return result.text, provider_label, result.model, exec_mode
 
 
 def parse_json_safely(raw_text: str) -> Dict[str, Any]:
@@ -266,12 +291,22 @@ class Agent:
     def add_handoff(self, target_agent: 'Agent'):
         self.handoffs.append(target_agent)
 
-    def think_and_generate(self, prompt: str, schema_instruction: str = "") -> Tuple[Dict[str, Any], str, str, str]:
+    def think_and_generate(
+        self,
+        prompt: str,
+        schema_instruction: str = "",
+        tier: str = "standard",
+    ) -> Tuple[Dict[str, Any], str, str, str]:
         """
-        Executes LLM call and returns (parsed_json, provider_name, model_name, execution_mode).
+        Executes structured JSON LLM call and returns (parsed_json, provider_name, model_name, execution_mode).
         """
         enhanced_prompt = f"{prompt}\n\nIMPORTANT: Return ONLY a valid JSON object matching this schema. No conversational preamble outside JSON:\n{schema_instruction}"
-        raw, provider, model, mode = call_llm(enhanced_prompt, system_prompt=self.instructions)
+        raw, provider, model, mode = call_llm(
+            enhanced_prompt,
+            system_prompt=self.instructions,
+            json_mode=True,
+            tier=tier,
+        )
         parsed = parse_json_safely(raw)
         if self.output_type and parsed:
             try:
@@ -296,24 +331,32 @@ class Runner:
     """
     OpenAI Agents SDK Runner.
     Coordinates agent execution loops, tool calling, typed handoffs, memory propagation,
-    evaluation/reflection, and observable execution traces.
+    evaluation/reflection, and observable execution traces (thread-safe + SSE callback).
     """
-    def __init__(self):
+    def __init__(self, on_event: Optional[Callable[[Dict[str, Any]], None]] = None):
         self.execution_trace: List[Dict[str, Any]] = []
         self.db = get_db()
         self.max_retries = 2
+        self._trace_lock = threading.Lock()
+        self._on_event = on_event
 
     def log_trace(self, agent_name: str, step_type: str, details: str, status: str = "SUCCESS", metadata: Optional[Dict] = None):
-        """Records an execution event in real-time trace and SQLite audit log."""
+        """Records an execution event in real-time trace, SSE stream callback, and SQLite audit log."""
         event = {
             "timestamp": time.strftime("%H:%M:%S"),
             "agent": agent_name,
-            "type": step_type,  # 'AGENT_START' | 'TOOL_CALL' | 'TOOL_RESULT' | 'HANDOFF' | 'REFLECTION' | 'STRUCTURED_OUTPUT' | 'APPROVAL_GATE'
+            "type": step_type,
             "status": status,
             "details": details,
             "metadata": metadata or {}
         }
-        self.execution_trace.append(event)
+        with self._trace_lock:
+            self.execution_trace.append(event)
+        if self._on_event:
+            try:
+                self._on_event(event)
+            except Exception:
+                pass
         self.db.log_audit(
             agent_name=agent_name,
             action_type=step_type,
