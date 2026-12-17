@@ -3,62 +3,67 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SalesFlow AI — Enterprise SDR Workspace | Vinay Bhardwaj &amp; Siddhant Bajpai</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<title>SalesFlow AI — Enterprise Multi-Agent SDR | Vinay Bhardwaj &amp; Siddhant Bajpai</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
+  /* SalesFlow AI — Graphite & Emerald (Stitch Design System: 60-30-10) */
   :root {
-    --bg: #f8f9fa;
-    --surface: #ffffff;
-    --surface-tonal: #f1f3f4;
-    --surface-tint: #e8f0fe;
-    --border: #dadce0;
-    --border-subtle: #e8eaed;
-    --text: #202124;
-    --text-secondary: #5f6368;
-    --text-tertiary: #80868b;
-    --g-blue: #1a73e8;
-    --g-blue-hover: #1765cc;
-    --g-blue-soft: #e8f0fe;
-    --g-green: #137333;
-    --g-green-bg: #e6f4ea;
-    --g-amber: #b06000;
-    --g-amber-bg: #fef7e0;
-    --g-red: #c5221f;
-    --g-red-bg: #fce8e6;
-    --radius-lg: 16px;
-    --radius-md: 12px;
+    --bg: #F5F7F6;
+    --surface: #FFFFFF;
+    --surface-tonal: #ECEFED;
+    --surface-tint: #D1FAE5;
+    --border: #D4D4D8;
+    --border-subtle: #E4E7E5;
+    --text: #18181B;
+    --text-secondary: #52525B;
+    --text-tertiary: #71717A;
+    --g-graphite: #18181B;
+    --g-graphite-elev: #27272A;
+    --g-blue: #047857;
+    --g-blue-hover: #065F46;
+    --g-blue-soft: #D1FAE5;
+    --g-green: #047857;
+    --g-green-bg: #D1FAE5;
+    --g-amber: #B45309;
+    --g-amber-bg: #FEF3C7;
+    --g-red: #B91C1C;
+    --g-red-bg: #FEE2E2;
+    --radius-lg: 12px;
+    --radius-md: 10px;
     --radius-sm: 8px;
-    --shadow-sm: 0 1px 2px rgba(60, 64, 67, 0.08), 0 1px 3px 1px rgba(60, 64, 67, 0.04);
-    --shadow-md: 0 2px 6px rgba(60, 64, 67, 0.12), 0 1px 2px rgba(60, 64, 67, 0.08);
-    --trans: 0.18s cubic-bezier(0.2, 0, 0, 1);
+    --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.05);
+    --shadow-md: 0 4px 12px rgba(24, 24, 27, 0.08);
+    --trans: 100ms ease-out;
   }
 
   [data-theme="dark"] {
-    --bg: #121316;
-    --surface: #1b1d22;
-    --surface-tonal: #24272e;
-    --surface-tint: rgba(138, 180, 248, 0.14);
-    --border: #32363f;
-    --border-subtle: #272a32;
-    --text: #e8eaed;
-    --text-secondary: #9aa0a6;
-    --text-tertiary: #80868b;
-    --g-blue: #8ab4f8;
-    --g-blue-hover: #aecbfa;
-    --g-blue-soft: rgba(138, 180, 248, 0.16);
-    --g-green: #81c995;
-    --g-green-bg: rgba(129, 201, 149, 0.14);
-    --g-amber: #fdd663;
-    --g-amber-bg: rgba(253, 214, 99, 0.14);
-    --g-red: #f28b82;
-    --g-red-bg: rgba(242, 139, 130, 0.14);
-    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
-    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+    --bg: #121315;
+    --surface: #18181B;
+    --surface-tonal: #27272A;
+    --surface-tint: rgba(52, 211, 153, 0.14);
+    --border: #3F3F46;
+    --border-subtle: #27272A;
+    --text: #F5F7F6;
+    --text-secondary: #A1A1AA;
+    --text-tertiary: #71717A;
+    --g-graphite: #18181B;
+    --g-graphite-elev: #27272A;
+    --g-blue: #34D399;
+    --g-blue-hover: #10B981;
+    --g-blue-soft: rgba(52, 211, 153, 0.16);
+    --g-green: #34D399;
+    --g-green-bg: rgba(16, 185, 129, 0.16);
+    --g-amber: #FBBF24;
+    --g-amber-bg: rgba(245, 158, 11, 0.16);
+    --g-red: #F87171;
+    --g-red-bg: rgba(239, 68, 68, 0.16);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.5);
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background: var(--bg);
     color: var(--text);
     line-height: 1.5;
@@ -66,15 +71,20 @@
     overflow-x: hidden;
   }
 
-  code, .mono { font-family: 'JetBrains Mono', monospace; }
+  h1, h2, h3, .main-title, .kpi-card strong, .bant-score {
+    font-family: 'Space Grotesk', sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  code, .mono, .node-step, .card-meta { font-family: 'Space Mono', monospace; }
 
-  /* TOP APP BAR (Google Workspace Shell) */
+  /* TOP CARBON GRAPHITE COMMAND BAR (30-35% Structural Anchor) */
   nav {
     position: sticky; top: 0; z-index: 100;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
+    background: var(--g-graphite);
+    color: #FFFFFF;
+    border-bottom: 1px solid var(--g-graphite-elev);
     padding: 0 24px;
-    height: 64px;
+    height: 56px;
     display: flex; align-items: center;
   }
   .nav-inner {
@@ -83,26 +93,26 @@
   }
   .brand { display: flex; align-items: center; gap: 12px; }
   .brand-badge {
-    width: 34px; height: 34px; border-radius: 10px;
-    background: var(--g-blue); color: #ffffff;
+    width: 32px; height: 32px; border-radius: 8px;
+    background: #047857; color: #FFFFFF;
     display: flex; align-items: center; justify-content: center;
-    font-weight: 800; font-size: 0.95rem; letter-spacing: -0.02em;
+    font-weight: 700; font-size: 0.9rem; letter-spacing: -0.02em;
+    font-family: 'Space Grotesk', sans-serif;
   }
-  [data-theme="dark"] .brand-badge { color: #121316; }
-  .brand-text h1 { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
-  .brand-text p { font-size: 0.74rem; color: var(--text-secondary); }
+  .brand-text h1 { font-size: 1.05rem; font-weight: 600; color: #FFFFFF; letter-spacing: -0.02em; line-height: 1.2; }
+  .brand-text p { font-size: 0.72rem; color: #D4D4D8; }
   .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .nav-pill {
-    padding: 5px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
-    background: var(--g-blue-soft); color: var(--g-blue); border: 1px solid transparent;
+    padding: 5px 12px; border-radius: 6px; font-size: 0.72rem; font-weight: 600;
+    background: var(--g-graphite-elev); color: #D4D4D8; border: 1px solid #3F3F46;
     display: inline-flex; align-items: center; gap: 6px;
   }
   .theme-btn {
-    border: 1px solid var(--border); background: var(--surface); color: var(--text-secondary);
-    border-radius: 999px; padding: 6px 12px; font-size: 0.74rem; font-weight: 600;
+    border: 1px solid #3F3F46; background: var(--g-graphite-elev); color: #FFFFFF;
+    border-radius: 8px; padding: 6px 12px; font-size: 0.72rem; font-weight: 600;
     cursor: pointer; font-family: inherit; transition: var(--trans);
   }
-  .theme-btn:hover { background: var(--surface-tonal); color: var(--text); }
+  .theme-btn:hover { background: #3F3F46; }
 
   /* HERO / STITCH WORKFLOW TRACK */
   .hero-section {
@@ -114,11 +124,11 @@
     margin-bottom: 16px;
   }
   .section-label {
-    font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
-    color: var(--g-blue); margin-bottom: 4px;
+    font-size: 0.69rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--g-blue); margin-bottom: 4px; font-family: 'Space Mono', monospace;
   }
   .main-title {
-    font-size: clamp(1.35rem, 2.2vw, 1.85rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.2;
+    font-size: clamp(1.35rem, 2.2vw, 1.85rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.2;
   }
   .main-subtitle { font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px; }
 
@@ -130,35 +140,39 @@
     padding: 12px 14px; transition: var(--trans); display: flex; flex-direction: column; gap: 3px;
   }
   .pipeline-node.active {
-    border-color: var(--g-blue); background: var(--g-blue-soft);
+    border-color: #047857; background: var(--g-blue-soft);
   }
   .pipeline-node.done {
     border-color: var(--g-green); background: var(--g-green-bg);
   }
   .node-step {
     font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
-    color: var(--text-tertiary); font-family: 'JetBrains Mono', monospace;
+    color: var(--text-tertiary);
   }
-  .pipeline-node.active .node-step { color: var(--g-blue); }
-  .pipeline-node.done .node-step { color: var(--g-green); }
+  .pipeline-node.active .node-step, .pipeline-node.done .node-step { color: var(--g-green); }
   .node-name { font-size: 0.82rem; font-weight: 700; color: var(--text); }
   .node-sub { font-size: 0.7rem; color: var(--text-secondary); }
 
-  /* LOOKER STUDIO KPI STRIP */
+  /* LOOKER / TELEMETRY KPI STRIP (Includes Graphite Featured Anchor Card) */
   .kpi-strip {
     max-width: 1440px; margin: 12px auto 0; padding: 0 24px;
     display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px;
   }
   .kpi-card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
-    padding: 14px 16px; box-shadow: var(--shadow-sm);
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 16px 18px;
   }
+  .kpi-card:first-child {
+    background: var(--g-graphite); border-color: var(--g-graphite-elev); color: #FFFFFF;
+  }
+  .kpi-card:first-child span { color: #D4D4D8; }
+  .kpi-card:first-child strong { color: #34D399; }
   .kpi-card span {
     display: block; font-size: 0.7rem; font-weight: 600; text-transform: uppercase;
     letter-spacing: 0.05em; color: var(--text-secondary);
   }
   .kpi-card strong {
-    display: block; font-size: 1.4rem; font-weight: 700; color: var(--text);
+    display: block; font-size: 1.5rem; font-weight: 600; color: var(--text);
     margin-top: 4px; letter-spacing: -0.02em;
   }
 
