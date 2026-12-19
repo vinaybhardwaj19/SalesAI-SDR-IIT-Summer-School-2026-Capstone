@@ -75,7 +75,7 @@ def test_llm_router_falls_back_cleanly_without_keys(monkeypatch):
 
 def test_router_status_never_uses_deprecated_llama_model():
     status = get_router_status()
-    assert status["models"]["groq_standard"] == "llama-3.3-70b-versatile"
+    assert status["models"]["groq_standard"] == "openai/gpt-oss-120b"
     assert status["models"]["gemini_standard"] == "gemini-2.5-flash"
 
 

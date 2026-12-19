@@ -9,8 +9,8 @@ from typing import Any
 
 GEMINI_STANDARD_MODEL = "gemini-2.5-flash"
 GEMINI_FAST_MODEL = "gemini-2.5-flash-lite"
-GROQ_STANDARD_MODEL = "llama-3.3-70b-versatile"
-GROQ_FAST_MODEL = "llama-3.1-8b-instant"
+GROQ_STANDARD_MODEL = "openai/gpt-oss-120b"
+GROQ_FAST_MODEL = "openai/gpt-oss-20b"
 
 
 @dataclass
@@ -44,9 +44,9 @@ def _select_groq_models(tier: str) -> list[str]:
     fast = (os.getenv("GROQ_FAST_MODEL") or GROQ_FAST_MODEL).strip() or GROQ_FAST_MODEL
     # Safety migration guard: rewrite decommissioned llama-3.1-70b-versatile to supported models;
     # llama-3.1-70b-versatile is never passed to the Groq API.
-    if std == "llama-3.1-70b-versatile":
+    if std in ("llama-3.1-70b-versatile", "llama-3.3-70b-versatile", "llama-3.1-8b-instant"):
         std = GROQ_STANDARD_MODEL
-    if fast == "llama-3.1-70b-versatile":
+    if fast in ("llama-3.1-70b-versatile", "llama-3.3-70b-versatile", "llama-3.1-8b-instant"):
         fast = GROQ_FAST_MODEL
     ordered = [fast, std] if (tier or "standard").lower() == "fast" else [std, fast]
     return list(dict.fromkeys(ordered))
